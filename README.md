@@ -1,42 +1,33 @@
 # Human–Agent UI
 
-**A draft standard for software that people and agents can operate together.**
+Human–Agent UI is a proposed specification for software that a person and an agent use in turns. It defines what each needs to know about the other's work to continue it.
 
-A person circles an error on a screenshot and asks an agent to explain it. The agent adds a label. The person moves the label, then asks the agent to finish. Which screenshot will the agent edit next?
+[Draft 0.1](SPEC.md) · [Screenshot example](examples/screenshot.md) · [Issues](https://github.com/magicismight/human-agent-ui/issues)
 
-A confirmation dialog can answer “may I proceed?” It cannot tell the agent that the label moved. A shared interface has to carry identity, current state and results across that handoff.
+## Motivation
 
-[Read the v0.1 draft](SPEC.md) · [See a worked example](examples/screenshot.md) · [Run the checks](#try-the-checks)
+An agent adds an arrow to a drawing. You move the tip to a different button and ask the agent to change the color. The arrow turns red and jumps back to the first button. The agent edited the copy it had when it last saw the drawing.
 
-## Start with one task
+A review step lets you approve a proposed edit. In this case you made an edit of your own. The application also needs a way for the agent to notice it.
 
-Design the human and agent paths side by side. A remote control for a screen full of unlabeled icons still leaves an agent guessing. A powerful API can leave a person equally lost if the UI never shows its changes.
+The aim is for either participant to pick up the work at any point, including after a correction or an interruption. A person should be able to do this in the application they already use. An agent should be able to do it from the state the application exposes, even in a new session.
 
-| Design question | For a person | For an agent |
-| --- | --- | --- |
-| What will change? | Selected image and visible bounds | Target ID, revision and coordinate space |
-| What can I do here? | Named controls with enabled states | Available actions, inputs and constraints |
-| What did the other participant do? | Updated preview and history | New revision and a result reference |
-| Can I safely try again? | See the existing result or retry a failed edit | Read a stable outcome or a specific conflict |
-| How do I take over? | Edit, cancel, undo or keep the original | Read current state and resume on the chosen revision |
+## Scope
 
-People can still approve consequential actions. The change is that they can also start a task, change it halfway through, and continue from an agent's result.
+The draft applies to a particular workflow. For example, “annotate a saved screenshot” and “move a previously drawn arrow” make different promises.
 
-## Try the checks
+[Kiri](https://github.com/magicismight/Kiri) illustrates the first. Each participant can add a mark to the PNG the other saved. The earlier marks are now pixels. Moving the original arrow would require the drawing to retain it as an editable object.
 
-Run with Python 3.10 or later. No packages or credentials are required.
+A workflow can use the same controls for both participants or expose an additional interface. The [requirements](SPEC.md#requirements) address what happens when control changes hands. They leave the choice of interface and file format to the application.
 
-```sh
-python3 check.py
-python3 check.py --self-test
-```
+## Background
 
-The included trace alternates between a person and an agent. The checker detects a stale edit, an ambiguous target, a duplicate effect, an approval for the wrong revision and a broken recovery. It checks evidence in a trace. A product assessment also requires the [interaction tests](SPEC.md#interaction-tests) against a real build.
+[Mixed-initiative interfaces](https://www.microsoft.com/en-us/research/publication/principles-mixed-initiative-user-interfaces/) have a long history in human–computer interaction. Horvitz described how direct manipulation and automated assistance can work together in 1999. Later [guidelines for human–AI interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/) included support for correcting a system's mistakes.
 
-## How this fits existing work
+[Affora](https://arxiv.org/abs/2609.19125) studies how people and computer-use agents interpret the same interface. [WebMCP](https://webmachinelearning.github.io/webmcp/) gives web applications a way to expose actions to agents. This proposal addresses a question that arises with either approach. After one participant changes something, how can the next one tell which version to use?
 
-[Affora](https://arxiv.org/abs/2609.19125) studies how interface semantics affect human and computer-use workflows. [WAI-ARIA](https://www.w3.org/TR/wai-aria/) defines roles and states for web accessibility. [WebMCP](https://webmachinelearning.github.io/webmcp/) explores exposing page actions to agents. [AG-UI](https://docs.ag-ui.com/introduction) connects agent backends and frontends. [Agent Skills](https://agentskills.io/specification) packages instructions for discovery.
+## Trying the draft
 
-This proposal concentrates on the moment control changes hands. It applies to native apps, websites and command-line tools. It specifies observable behavior and leaves the transport open.
+Choose a workflow and run the [interaction tests](SPEC.md#interaction-tests). An [issue](https://github.com/magicismight/human-agent-ui/issues/new) with the steps, expected result and observed behavior is especially useful when two implementations interpret a requirement differently.
 
-**Status** · Independent proposal, version 0.1. Feedback is most useful as a paired interaction that succeeds on one path and fails on the other.
+The [example](examples/screenshot.md) includes a small Python checker and a recorded sequence of simulated edits.

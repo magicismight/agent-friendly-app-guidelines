@@ -1,23 +1,36 @@
-# One image, two participants
+# Screenshot annotation
 
-A designer captures a window. An agent highlights a button. The designer notices the arrow points to the wrong control and moves it. The agent gets the revised result.
+The two workflows below differ in what the recipient can edit.
 
-## File handoff with Kiri
+## File handoff
 
-1. Capture with **⌃⌘A** and save the PNG, or call `kiri capture --window ID` for an explicitly chosen window.
-2. Inspect that exact PNG. Its top-left pixel is `[0,0]`. Use native pixel dimensions even if the viewer scales the image.
-3. Have the agent create a separate annotated PNG. For a 400 × 220 fixture with a Save button at the indicated location, use the following command.
+In [Kiri](https://github.com/magicismight/Kiri), capture a window with **⌃⌘A** and save it as `original.png`. Give the agent the path to that file. The coordinates below assume a 400 × 220 image with a Save button near the right edge. Positions are measured in pixels from the top left, with x increasing to the right and y increasing downwards.
 
 ```sh
 kiri annotate original.png --marks '[{"type":"rect","rect":[180,86,86,34]},{"type":"arrow","from":[90,155],"to":[180,103],"text":"Save"}]' -o review.png
 ```
 
-4. The designer can inspect the returned file and keep the source. To revise the arrow, change its coordinates and render a new file from the same original. An existing output path produces an error.
+Open `review.png` in Kiri with **Open Image…**, add a note and save a new file. To continue, give the agent that latest file. The previous windows can all be closed.
 
-This workflow preserves the original and shares a visual result. The PNG is flat. It does not expose an editable arrow, a revision history or an approval token. A claim of object-level handoff needs additional evidence.
+Each saved PNG is a separate revision. Keep the input and record which file each result came from, especially when comparing alternatives.
 
-## Object handoff in the reference trace
+| Input | Result | Edit |
+| --- | --- | --- |
+| `original.png` | `review.png` | Agent marks the button |
+| `review.png` | `review annotated.png` | Person adds a note |
+| `original.png` | `alternative.png` | Agent suggests a different arrow |
 
-[The synthetic trace](trace.json) illustrates an editor that does track individual shapes. The person creates an arrow. The agent labels it. The person repositions it. An agent using an old revision receives a conflict, reads again and continues. A repeated request returns the original result. The person then undoes only the last edit. Export to a shared destination requires approval in this example.
+Reopening `original.png` preserves both alternatives. Moving a previously saved arrow requires drawing it again from the input. This example illustrates file handoff and makes no conformance claim about editable shapes.
 
-Run `python3 check.py examples/trace.json` from the repo root. The trace format is an example for tests. An implementation can produce equivalent observations through another protocol.
+## Object handoff
+
+The [synthetic trace](trace.json) describes a different editor. A person draws an arrow and an agent labels it. The person moves the tip. An agent editing the older revision gets a conflict, reads the new position and changes the color. A retry leaves the revision unchanged. The person restores the previous color and approves an export.
+
+The checker replays this example in memory. It does not call Kiri or export a file. Run from the repository root with Python 3.10 or later.
+
+```sh
+python3 check.py
+python3 check.py --self-test
+```
+
+The first command checks a sequence of 14 events ending at revision 5. The second checks the same sequence and eight invalid variants. The checker assumes a single target and linear history. It cannot assess interface discovery, alternative branches or the behavior of a running application. For those, use the [interaction tests](../SPEC.md#interaction-tests).

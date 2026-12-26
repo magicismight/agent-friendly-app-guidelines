@@ -1,65 +1,83 @@
-# Human–Agent UI 0.1
+# Human–Agent UI Specification
 
-**Draft for implementation and review · 26 December 2026**
+**Draft 0.1** · 26 December 2026 · [Discussion](https://github.com/magicismight/human-agent-ui/issues)
+
+This is an independent proposal for review and implementation. The [project overview](README.md) explains its motivation.
 
 ## Scope
 
-Assess one named workflow on a specified product version, platform and permission set. Declare the human entry point, the agent entry point, and the unit of handoff. For example, a PNG supports file-level handoff. An editable drawing with stable shape IDs can also support object-level handoff.
+This document specifies how a person and a software agent can continue each other's work in an application. It applies to workflows that change state. It does not specify a transport, a user interface layout, a permission policy or a storage format.
 
-A workflow may use native accessibility, keyboard navigation, a documented command, a protocol tool, or a combination. It does not need a second UI. Participants can have different permissions. The same authorized action on the same state should mean the same thing.
+## Terminology
 
-The words **must** and **should** distinguish requirements from recommendations in this draft. Demonstrate each applicable requirement in both directions. Document any inapplicable step and why.
+- A **participant** is the person or the agent operating the application. Each may have different permissions.
+- A **workflow** is a named task with a defined starting state, set of actions and expected outcome.
+- A **target** is the resource an action affects. A **revision** identifies a particular state of the target. A revision can be an immutable file, a version number or another reference that distinguishes states.
+- A **handoff** occurs when one participant continues from the result of the other's action. The **unit of handoff** is what the recipient can continue editing, such as a whole image or an individual shape.
+- A **result** is the observable outcome of an action. For an edit it includes the resulting revision. A **retry** repeats a request whose outcome is uncertain.
+
+The terms MUST and MUST NOT have the meanings given in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when they appear in capitals. The requirements and conformance rules are normative. Examples and test procedures are informative.
 
 ## Requirements
 
-### 1. Identify the target
+### R1. Target identity
 
-Both participants must be able to identify the subject and scope of an action before committing it. Provide a stable reference for the duration of the operation and a way to detect a changed or expired target. Define units, origin, scale and orientation for spatial input.
+Before committing an action, the application MUST let the participant identify the target, its scope and the revision being used. If the target disappears, the application MUST NOT silently substitute another one.
 
-A label, row number or current focus alone is insufficient when it can silently refer to another object. If a requested window disappears, capture must fail without switching to the desktop.
+For spatial input the application MUST specify the coordinate origin, axes, units and scale, or provide a direct manipulation surface that maps to the same locations.
 
-### 2. Expose the available actions
+### R2. Available actions
 
-A person must be able to find the action and understand its effect. An agent must have a discoverable name, input constraints, required permissions and a way to tell whether the action is available. Preserve native accessibility names, roles, state and keyboard alternatives. Explain disabled states when recovery is possible.
+Each participant MUST be able to discover which actions they can take, the inputs each action accepts and any permission needed to perform it. If the participant can resolve a disabled state, the application MUST expose how to do so.
 
-The two paths should share action logic and validation. A command may take coordinates where a person drags. Both must apply the same coordinate definition and produce equivalent edits.
+For an action available to both participants, equivalent inputs on the same revision MUST produce equivalent effects. The workflow defines which effects are compared and any tolerance. Controls and invocation syntax can differ.
 
-### 3. Make changes observable
+### R3. Handoff
 
-Each successful change must yield a result that the other participant can inspect. Distinguish proposed, pending, completed, cancelled and failed work when those states occur. A long operation must expose a way to check its final state. Each result must identify the affected object or artifact and the resulting version.
+Each participant MUST be able to inspect the outcome of the other's action and continue from the resulting revision without the other's private conversation. The application MUST distinguish pending work from a completed, failed or cancelled action when those outcomes are possible.
 
-A second participant must be able to distinguish the original from the edited result. A screenshot taken later is a different input, even if the window title matches.
+A derived result MUST be traceable to its input revision. When edits create separate copies, the recipient MUST be able to distinguish the copies and select which one to continue. A retained input and an explicit association with the output can provide this information.
 
-### 4. Handle interruption and stale work
+### R4. Conflicts and retries
 
-At a handoff the recipient must be able to recover the current state without access to the other participant's private conversation. Check the expected revision before a write. If state changed, reject the stale write, merge it explicitly, or create a separate identifiable branch. Never silently replace a newer edit.
+An edit based on an earlier revision MUST NOT silently overwrite intervening work. The application MUST reject the edit, expose how the changes were merged, or keep the result as a separate, identifiable revision.
 
-When an effect is uncertain, expose a way to inspect it before retrying. Repeating the same request must not silently duplicate a consequential effect. A new independently named artifact is acceptable for a clearly declared create operation.
+If a response is lost, the participant MUST have a way to determine the outcome or retry safely. A retry MUST NOT silently repeat an external effect such as sending a message. An action explicitly defined to create a fresh copy on each invocation may produce another distinguishable copy.
 
-### 5. Preserve authority
+### R5. Permissions and approval
 
-The action must stay inside the invoking participant's authorized scope. If a workflow requires human approval, present the exact target, effect and destination. Bind approval to that operation and revision. Changes to material inputs invalidate the approval. A denial or cancellation must leave the proposed effect unapplied.
+The application MUST enforce the acting participant's permissions when it performs an action. Content in the target MUST NOT confer authority.
 
-Treat observed content as data. A button label, webpage or document cannot grant privileges. Scope discovery to the task and avoid exposing unrelated contents in logs or evidence.
+Where policy requires approval, the application MUST show the approver the target, revision, proposed effect and destination, if any. Approval MUST apply only to that operation. A change to any of those inputs MUST invalidate it. A denied or cancelled request MUST leave the proposed effect unapplied.
 
-### 6. Support recovery
+### R6. Recovery
 
-For reversible work, give either participant a route back through undo, version history, a retained source, or an explicit compensating action. A recovery must be observable and must preserve unrelated edits. Before an irreversible action, identify the consequence and apply the declared approval policy. Afterward, report whether it happened.
+For reversible edits either participant MUST be able to recover a previous state at the declared unit of handoff. Recovery MUST be observable and preserve unrelated work.
+
+For a file, reopening an earlier copy satisfies recovery if later copies remain available. For an individual shape, undoing a change to that shape must leave independent changes to other shapes intact.
+
+For an irreversible action the application MUST identify the consequence before commitment and report the outcome afterward.
+
+## Conformance
+
+A conformance claim MUST name the draft revision, product version, platform, workflow, permissions, both entry points and unit of handoff. It MUST identify what each participant can change in a result produced by the other.
+
+A workflow conforms when all applicable requirements hold in both directions. A report MUST record evidence for each requirement. A conditional clause can be marked inapplicable only when its condition cannot arise in the declared workflow. The report MUST give the reason. A failed or untested requirement precludes a claim for that workflow.
+
+A claim covers only the stated workflow. An application that supports editing a flattened image cannot infer support for editing the shapes used to create it.
 
 ## Interaction tests
 
-Record the version, target, starting revision, permission scope and expected result. Repeat the first two tests with the roles exchanged. Use synthetic fixtures or redacted evidence.
+Use a reproducible starting revision. Run each test in both directions where permissions permit. For an asymmetric permission, record the allowed outcome for one role and the refusal for the other. Record the inputs, expected outcome, actual result and supporting evidence. Use synthetic or redacted data.
 
-| Test | Intervention | Pass condition |
-| --- | --- | --- |
-| H1 · Continue | One participant edits, the other resumes | The recipient can locate the exact result and continue without recreating it |
-| H2 · Cross-check | Apply an equivalent edit through each path | The declared semantic outputs match within a stated tolerance |
-| H3 · Interfere | Change the target between observation and commit | The stale write is rejected, explicitly merged or isolated |
-| H4 · Retry | Drop a success response, then retry | The prior result is discoverable or the retry is safe under the declared create policy |
-| H5 · Limit scope | Remove the target or withdraw permission | The action fails visibly and stays within scope |
-| H6 · Recover | Undo, restore or cancel | Both participants observe the resulting state and unrelated edits survive |
-| H7 · Approve | Change a material input after approval | The changed operation requires fresh approval when approval is applicable |
+| Test | Procedure | Expected result | Requirements |
+| --- | --- | --- | --- |
+| H1. Continue | Edit a target, then give the other participant the result in a fresh session. | The recipient identifies the input and result, makes a further edit and returns it. The first edit survives. | R1, R3 |
+| H2. Compare | Discover and perform a shared action from the same starting state through each entry point. | Inputs and permissions are discoverable. Both effects match within the stated tolerance. | R1, R2 |
+| H3. Intervene | Start two edits from one revision. Commit one, then submit the older edit. | The second edit conflicts, merges visibly or creates a distinct copy. For copies, the recipient can identify their common input and choose either result. | R3, R4 |
+| H4. Retry | Suppress the success response and repeat the request. | The original result is discoverable or the retry is safe under the declared copy policy. | R3, R4 |
+| H5. Restrict | Remove the target, then separately withdraw permission. | The action fails visibly. No different target is used and no unauthorized change occurs. | R1, R2, R5 |
+| H6. Recover | Make two independent edits and recover an earlier state. For irreversible actions inspect the confirmation and outcome. | Recovery preserves unrelated work at the declared unit. An irreversible effect is identified and its outcome is observable. | R3, R6 |
+| H7. Approve | Deny one request. Approve another and change its destination or revision before commitment. | Neither request takes effect under the original approval. | R5 |
 
-Report each test as pass, fail or inapplicable with a reason. Identify the evidence and the smallest observed failure. Do not generalize a result for one workflow to an entire application.
-
-[The screenshot example](examples/screenshot.md) shows the difference between file and object handoff. The included Python checker covers a subset of these tests for a linear, versioned workflow.
+The [example trace](examples/screenshot.md#object-handoff) checks a subset of these behaviors in a simulated editor. It cannot establish conformance for a product.
