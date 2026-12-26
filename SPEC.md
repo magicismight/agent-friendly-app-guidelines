@@ -1,6 +1,6 @@
 # Agent-Friendly App Guidelines
 
-**Draft 0.2** · 26 December 2026 · [Discussion](https://github.com/magicismight/agent-friendly-app-guidelines/issues)
+**Draft** · [Discussion](https://github.com/magicismight/agent-friendly-app-guidelines/issues)
 
 This is an independent proposal for review and implementation. The [project overview](README.md) explains its motivation.
 
@@ -64,7 +64,7 @@ For an irreversible action the application MUST identify the consequence before 
 
 ## Conformance
 
-A conformance claim MUST name the draft revision, product version, platform, workflow, permissions, both entry points and unit of handoff. It MUST identify what each participant can change in a result produced by the other.
+A conformance claim MUST identify the draft by commit, the product version, platform, workflow, permissions, both entry points and unit of handoff. It MUST identify what each participant can change in a result produced by the other.
 
 A workflow conforms when all applicable requirements hold in both directions. A report MUST record evidence for each requirement. A conditional clause can be marked inapplicable only when its condition cannot arise in the declared workflow. The report MUST give the reason. A failed or untested requirement precludes a claim for that workflow.
 
@@ -85,4 +85,4 @@ Use a reproducible starting revision. Run each test in both directions where per
 | H7. Approve | Deny one request. Approve another and change its destination or revision before commitment. | Neither request takes effect under the original approval. | R5 |
 | H8. Discover | Start with the app’s entry point in a fresh session. Find and inspect one action without a target or permission. Then authorize and invoke it on a fixture. | Help exposes the required inputs and effects without performing work or prompting. The invocation returns the documented outcome. | R2, R3, R5 |
 
-The [example trace](examples/screenshot.md#object-handoff) checks a subset of these behaviors in a simulated editor. It cannot establish conformance for a product.
+The [example trace](examples/README.md#object-handoff) checks a subset of these behaviors in a simulated editor. It cannot establish conformance for a product.

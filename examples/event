@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""A local example of action discovery and revision checks. No calendar connection."""
+
+import json
+import sys
+from pathlib import Path
+
+
+def finish(**fields):
+    print(json.dumps({"ok": True, **fields}))
+    sys.exit(0)
+
+
+def fail(kind, message):
+    print(json.dumps({"ok": False, "error": {"kind": kind, "message": message}}), file=sys.stderr)
+    sys.exit(1)
+
+
+def main(args):
+    actions = {"show": "Read an event.", "agenda": "Set the agenda in a new copy."}
+    if not args or args[0] == "--help":
+        finish(name="event", version="example", actions=actions)
+    action = args[0]
+    if action not in actions:
+        fail("unknown_action", "Run ./event --help --json.")
+    usage = "./event show FILE"
+    inputs = {"file": "event JSON"}
+    effects = ["Reads one event."]
+    result = {"event": "event with its revision"}
+    if action == "agenda":
+        usage = './event agenda FILE --rev N --text TEXT -o NEW'
+        inputs.update({"--rev": "current revision", "--text": "agenda", "-o": "new file"})
+        effects.append("Creates a copy with a new agenda.")
+        result.update({"input": "source file", "path": "new file"})
+    if "--help" in args:
+        finish(action=action, usage=usage, inputs=inputs, requires=[], effects=effects, result=result)
+
+    if (action == "show" and len(args) != 2) or (action == "agenda" and
+            (len(args) != 8 or args[2::2] != ["--rev", "--text", "-o"])):
+        fail("invalid_arguments", usage)
+    event = json.loads(Path(args[1]).read_text(encoding="utf-8"))
+    if not isinstance(event, dict) or type(event.get("revision")) is not int:
+        fail("invalid_event", "Provide an event with an integer revision.")
+    if action == "show":
+        finish(event=event)
+    if str(event["revision"]) != args[3]:
+        fail("stale_revision", "Read the current event and review the changes.")
+    event.update(revision=event["revision"] + 1, agenda=args[5])
+    with Path(args[7]).open("x", encoding="utf-8") as out:
+        json.dump(event, out, indent=2)
+        out.write("\n")
+    finish(input=args[1], path=args[7], event=event)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args[-1:] == ["--json"]:
+        args.pop()
+    try:
+        main(args)
+    except FileExistsError:
+        fail("output_exists", "Choose a new output path.")
+    except (ValueError, OSError) as error:
+        fail("invalid_event" if isinstance(error, ValueError) else "file_error", str(error))

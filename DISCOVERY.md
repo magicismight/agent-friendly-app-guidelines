@@ -6,85 +6,81 @@ The [guidelines](SPEC.md#r2-available-actions) define the behavior. This documen
 
 ## 1. Find an action
 
-Start with a trusted app. Its skill or tool description gives the name, purpose and help entry point.
+Start with a trusted app. Its skill or tool description gives its purpose and help entry point. The [calendar example](examples/README.md) runs locally from `examples/` with Python 3.
 
 ```sh
-kiri --help --json
+./event --help --json
 ```
 
 ```json
 {
   "ok": true,
-  "name": "kiri",
-  "version": "1.5",
+  "name": "event",
+  "version": "example",
   "actions": {
-    "annotate": "Add marks to a PNG.",
-    "capture": "Capture a window or region.",
-    "displays": "List display IDs, bounds and scales.",
-    "status": "Check screen access and agent settings.",
-    "windows": "Find a window by app name."
+    "show": "Read an event.",
+    "agenda": "Set the agenda in a new copy."
   }
 }
 ```
 
-The index maps stable action names to short descriptions. It contains no window titles, file contents or credentials. A client that already knows the action can skip this step.
+The index maps stable action names to short descriptions. It reveals no event details. A client that knows the action can skip this step.
 
 ## 2. Inspect just that action
 
 ```sh
-kiri annotate --help --json
+./event agenda --help --json
 ```
-
-The example below omits optional fields.
 
 ```json
 {
   "ok": true,
-  "action": "annotate",
-  "usage": "kiri annotate FILE.png --marks JSON [-o NEW.png]",
+  "action": "agenda",
+  "usage": "./event agenda FILE --rev N --text TEXT -o NEW",
   "inputs": {
-    "input": "PNG path",
-    "required": {"--marks": "array or -"},
-    "optional": {"--output": "new PNG"}
+    "file": "event JSON",
+    "--rev": "current revision",
+    "--text": "agenda",
+    "-o": "new file"
   },
   "requires": [],
-  "effects": ["Reads a PNG.", "Creates a new PNG."],
+  "effects": ["Reads one event.", "Creates a copy with a new agenda."],
   "result": {
-    "input": "source PNG path",
-    "path": "absolute PNG path",
-    "width": "pixels",
-    "height": "pixels",
-    "marks": "count"
+    "event": "event with its revision",
+    "input": "source file",
+    "path": "new file"
   }
 }
 ```
 
-Both help calls are read-only. They work before any target is chosen. Help must never read the target, prompt for access or invoke the operation, even if other arguments are present.
+Both help calls are read-only. They work before a target is chosen. Help must never read the target, prompt for access or invoke the operation, even if other arguments are present.
 
-An empty `requires` array means no additional app permission is required. Normal filesystem access and the user's authorization still apply. Live capture lists `screenCapture` and `agentEnabled`. Its optional `check` field points to `["status"]`, a separate read-only check. Permission state can change between the check and the call.
-
-For complex inputs, offer a smaller topic. In Kiri, `kiri help marks` lists supported marks and `kiri help marks rect` describes just the rectangle.
+An empty `requires` array means no additional app permission is required. Normal filesystem access and the user's authorization still apply. An app that needs a separate permission can point to a read-only status action in `check`. Recheck permissions when executing the action.
 
 ## 3. Invoke with an explicit target
 
-Use the [sample PNG](site/original.png) in an empty directory. This example assumes the person asked to highlight **Open Image…**. The box is measured in original pixels from the top left.
+The person moved the meeting to Thursday and asked the agent to add an agenda. The [current event](examples/planning.json) is at revision 2.
 
 ```sh
-kiri annotate original.png --marks '[{"type":"rect","rect":[80,90,140,44]}]' -o review.png
+./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json
 ```
 
 ```json
 {
   "ok": true,
-  "input": "/work/original.png",
-  "path": "/work/review.png",
-  "width": 300,
-  "height": 240,
-  "marks": 1
+  "input": "planning.json",
+  "path": "review.json",
+  "event": {
+    "title": "Launch planning",
+    "day": "Thursday",
+    "time": "10:00",
+    "revision": 3,
+    "agenda": "Pick a launch date"
+  }
 }
 ```
 
-Open [review.png](site/review.png) and add a note. Retain the input if you might want to redraw the rectangle. Repeating the example with the same output path fails with `output_exists` and leaves the file intact.
+The person can open `review.json` and add a room. Using revision 1 on the same input fails with `stale_revision`. Trying to overwrite the result fails with `output_exists`.
 
 ## CLI convention
 
@@ -108,7 +104,7 @@ The [checker](check_discovery.py) calls only the two help forms and checks the d
 
 ```sh
 python3 check_discovery.py --self-test
-python3 check_discovery.py /path/to/trusted-app
+python3 check_discovery.py ./examples/event
 ```
 
 Use an isolated fixture to verify side effects and real invocation separately. See [H8](SPEC.md#interaction-tests).

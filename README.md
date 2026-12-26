@@ -2,7 +2,7 @@
 
 Design apps where people and software agents can pick up each other’s work.
 
-[Draft 0.2](SPEC.md) · [Action discovery](DISCOVERY.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/screenshot.md)
+[Draft](SPEC.md) · [Action discovery](DISCOVERY.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/README.md)
 
 ## Why?
 
@@ -23,15 +23,15 @@ The agent saved an old copy. A calendar can prevent this by showing the conflict
 
 A person can find a command in a menu and inspect its options. Give the agent the same opportunity to discover one action at a time.
 
-In [Kiri](https://github.com/magicismight/Kiri), a person saves a screenshot, an agent highlights a command, and the person opens the new PNG to add a note.
+In the [calendar example](examples/README.md), you have already moved the meeting to Thursday. The agent finds the agenda action, checks its effects and applies it to your revision. Run these commands from `examples/` with Python 3.
 
 ```sh
-kiri --help --json
-kiri annotate --help --json
-kiri annotate original.png --marks '[{"type":"rect","rect":[80,90,140,44]}]' -o review.png
+./event --help --json
+./event agenda --help --json
+./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json
 ```
 
-The first two calls only read help. The third creates a new file. Try it with the [sample image](site/original.png). A command line is one option. The same principles apply to native controls, web apps and tools.
+The first two calls only read help. The third creates a new file. Open it and check that the meeting is still on Thursday. The same principles apply to native controls, web apps and tools.
 
 ## Try the draft
 
