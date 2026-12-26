@@ -1,0 +1,4 @@
+interface:
+  display_name: "App Discovery"
+  short_description: "Discover one app action at a time"
+  default_prompt: "Use $app-discovery to find how this app supports my task and check its effects before acting."

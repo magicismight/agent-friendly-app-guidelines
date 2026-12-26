@@ -1,33 +1,40 @@
-# Human–Agent UI
+# Agent-Friendly App Guidelines
 
-Human–Agent UI is a proposed specification for software that a person and an agent use in turns. It defines what each needs to know about the other's work to continue it.
+Design apps where people and software agents can pick up each other’s work.
 
-[Draft 0.1](SPEC.md) · [Screenshot example](examples/screenshot.md) · [Issues](https://github.com/magicismight/human-agent-ui/issues)
+[Draft 0.2](SPEC.md) · [Action discovery](DISCOVERY.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/screenshot.md)
 
-## Motivation
+## Why?
 
-An agent adds an arrow to a drawing. You move the tip to a different button and ask the agent to change the color. The arrow turns red and jumps back to the first button. The agent edited the copy it had when it last saw the drawing.
+You move a meeting from Tuesday to Thursday. Then you ask your agent to add an agenda. The agenda appears, but the meeting moves back to Tuesday.
 
-A review step lets you approve a proposed edit. In this case you made an edit of your own. The application also needs a way for the agent to notice it.
+The agent saved an old copy. A calendar can prevent this by showing the conflict or applying the agenda to the latest version and showing what changed.
 
-The aim is for either participant to pick up the work at any point, including after a correction or an interruption. A person should be able to do this in the application they already use. An agent should be able to do it from the state the application exposes, even in a new session.
+## Guidelines
 
-## Scope
+1. **Identify the target.** Make it clear which object and version an action will affect.
+2. **Reveal actions progressively.** List what’s available. Explain inputs, permissions and effects on demand.
+3. **Return a usable result.** Let the next participant find the input and continue from the output.
+4. **Protect newer work.** Detect stale edits and make retries safe.
+5. **Respect permissions.** Keep approval tied to the action the person reviewed.
+6. **Support recovery.** Preserve a way back and report what actually changed.
 
-The draft applies to a particular workflow. For example, “annotate a saved screenshot” and “move a previously drawn arrow” make different promises.
+## Start with one action
 
-[Kiri](https://github.com/magicismight/Kiri) illustrates the first. Each participant can add a mark to the PNG the other saved. The earlier marks are now pixels. Moving the original arrow would require the drawing to retain it as an editable object.
+A person can find a command in a menu and inspect its options. Give the agent the same opportunity to discover one action at a time.
 
-A workflow can use the same controls for both participants or expose an additional interface. The [requirements](SPEC.md#requirements) address what happens when control changes hands. They leave the choice of interface and file format to the application.
+In [Kiri](https://github.com/magicismight/Kiri), a person saves a screenshot, an agent highlights a command, and the person opens the new PNG to add a note.
 
-## Background
+```sh
+kiri --help --json
+kiri annotate --help --json
+kiri annotate original.png --marks '[{"type":"rect","rect":[80,90,140,44]}]' -o review.png
+```
 
-[Mixed-initiative interfaces](https://www.microsoft.com/en-us/research/publication/principles-mixed-initiative-user-interfaces/) have a long history in human–computer interaction. Horvitz described how direct manipulation and automated assistance can work together in 1999. Later [guidelines for human–AI interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/) included support for correcting a system's mistakes.
+The first two calls only read help. The third creates a new file. Try it with the [sample image](site/original.png). A command line is one option. The same principles apply to native controls, web apps and tools.
 
-[Affora](https://arxiv.org/abs/2609.19125) studies how people and computer-use agents interpret the same interface. [WebMCP](https://webmachinelearning.github.io/webmcp/) gives web applications a way to expose actions to agents. This proposal addresses a question that arises with either approach. After one participant changes something, how can the next one tell which version to use?
+## Try the draft
 
-## Trying the draft
+Give the result to someone without the chat history. Can they find the right version, edit it and hand it back? Run the [interaction tests](SPEC.md#interaction-tests) in both directions. If the handoff fails, [open an issue](https://github.com/magicismight/agent-friendly-app-guidelines/issues/new) with the steps, expected behavior and a redacted example.
 
-Choose a workflow and run the [interaction tests](SPEC.md#interaction-tests). An [issue](https://github.com/magicismight/human-agent-ui/issues/new) with the steps, expected result and observed behavior is especially useful when two implementations interpret a requirement differently.
-
-The [example](examples/screenshot.md) includes a small Python checker and a recorded sequence of simulated edits.
+This is an independent proposal. See the [background](BACKGROUND.md) and [website source](site/index.html).

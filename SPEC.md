@@ -1,6 +1,6 @@
-# Human–Agent UI Specification
+# Agent-Friendly App Guidelines
 
-**Draft 0.1** · 26 December 2026 · [Discussion](https://github.com/magicismight/human-agent-ui/issues)
+**Draft 0.2** · 26 December 2026 · [Discussion](https://github.com/magicismight/agent-friendly-app-guidelines/issues)
 
 This is an independent proposal for review and implementation. The [project overview](README.md) explains its motivation.
 
@@ -28,7 +28,11 @@ For spatial input the application MUST specify the coordinate origin, axes, unit
 
 ### R2. Available actions
 
-Each participant MUST be able to discover which actions they can take, the inputs each action accepts and any permission needed to perform it. If the participant can resolve a disabled state, the application MUST expose how to do so.
+Each participant MUST be able to find an action by its name and purpose. The application or its client MUST let the participant inspect one action’s inputs, permissions, effects and expected result without first loading the details of unrelated actions.
+
+Discovery MUST NOT perform the action, request a new permission or require a real target. Where availability depends on a target or authorization, the interface MUST explain how to check it. An unavailable action MUST give a recovery step when one exists.
+
+For example, an [app skill](.agents/skills/app-discovery/SKILL.md) can point to a short action list. A client can then retrieve only the relevant definition. The [CLI convention](DISCOVERY.md) is optional.
 
 For an action available to both participants, equivalent inputs on the same revision MUST produce equivalent effects. The workflow defines which effects are compared and any tolerance. Controls and invocation syntax can differ.
 
@@ -79,5 +83,6 @@ Use a reproducible starting revision. Run each test in both directions where per
 | H5. Restrict | Remove the target, then separately withdraw permission. | The action fails visibly. No different target is used and no unauthorized change occurs. | R1, R2, R5 |
 | H6. Recover | Make two independent edits and recover an earlier state. For irreversible actions inspect the confirmation and outcome. | Recovery preserves unrelated work at the declared unit. An irreversible effect is identified and its outcome is observable. | R3, R6 |
 | H7. Approve | Deny one request. Approve another and change its destination or revision before commitment. | Neither request takes effect under the original approval. | R5 |
+| H8. Discover | Start with the app’s entry point in a fresh session. Find and inspect one action without a target or permission. Then authorize and invoke it on a fixture. | Help exposes the required inputs and effects without performing work or prompting. The invocation returns the documented outcome. | R2, R3, R5 |
 
 The [example trace](examples/screenshot.md#object-handoff) checks a subset of these behaviors in a simulated editor. It cannot establish conformance for a product.

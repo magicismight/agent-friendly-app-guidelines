@@ -4,23 +4,20 @@ The two workflows below differ in what the recipient can edit.
 
 ## File handoff
 
-In [Kiri](https://github.com/magicismight/Kiri), capture a window with **⌃⌘A** and save it as `original.png`. Give the agent the path to that file. The coordinates below assume a 400 × 220 image with a Save button near the right edge. Positions are measured in pixels from the top left, with x increasing to the right and y increasing downwards.
+Download [original.png](../site/original.png) into an empty folder. Ask an agent to highlight **Open Image…** in the saved menu. With [Kiri](https://github.com/magicismight/Kiri) the agent can [inspect the action](../DISCOVERY.md) and run this command. The coordinates are measured in pixels from the top left of the 300 × 240 image.
 
 ```sh
-kiri annotate original.png --marks '[{"type":"rect","rect":[180,86,86,34]},{"type":"arrow","from":[90,155],"to":[180,103],"text":"Save"}]' -o review.png
+kiri annotate original.png --marks '[{"type":"rect","rect":[80,90,140,44]}]' -o review.png
 ```
 
-Open `review.png` in Kiri with **Open Image…**, add a note and save a new file. To continue, give the agent that latest file. The previous windows can all be closed.
-
-Each saved PNG is a separate revision. Keep the input and record which file each result came from, especially when comparing alternatives.
+Choose **Open Image…** in Kiri, open the returned PNG and add the shortcut with the text tool. Save it as a new file. The next agent can use that file without access to the original window or conversation.
 
 | Input | Result | Edit |
 | --- | --- | --- |
-| `original.png` | `review.png` | Agent marks the button |
-| `review.png` | `review annotated.png` | Person adds a note |
-| `original.png` | `alternative.png` | Agent suggests a different arrow |
+| [original.png](../site/original.png) | [review.png](../site/review.png) | Agent highlights the command |
+| [review.png](../site/review.png) | [noted.png](../site/noted.png) | Person adds ⌘O |
 
-Reopening `original.png` preserves both alternatives. Moving a previously saved arrow requires drawing it again from the input. This example illustrates file handoff and makes no conformance claim about editable shapes.
+Each PNG is a separate revision. Earlier marks are part of the image. Keep the input if you need to redraw the rectangle or compare alternatives.
 
 ## Object handoff
 
