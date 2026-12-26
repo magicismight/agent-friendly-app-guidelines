@@ -1,0 +1,20 @@
+{
+  "target": "frame-7",
+  "initial": {"title": "Example"},
+  "events": [
+    {"actor":"human","target":"frame-7","op":"edit","base":0,"id":"a","set":{"tip":[180,103]},"revision":1},
+    {"actor":"agent","target":"frame-7","op":"read","revision":1,"state":{"title":"Example","tip":[180,103]}},
+    {"actor":"agent","target":"frame-7","op":"edit","base":1,"id":"b","set":{"label":"Save"},"revision":2},
+    {"actor":"human","target":"frame-7","op":"read","revision":2,"state":{"title":"Example","tip":[180,103],"label":"Save"}},
+    {"actor":"human","target":"frame-7","op":"edit","base":2,"id":"c","set":{"tip":[208,103]},"revision":3},
+    {"actor":"agent","target":"frame-7","op":"conflict","base":2,"revision":3},
+    {"actor":"agent","target":"frame-7","op":"read","revision":3,"state":{"title":"Example","tip":[208,103],"label":"Save"}},
+    {"actor":"agent","target":"frame-7","op":"edit","base":3,"id":"d","set":{"color":"red"},"revision":4},
+    {"actor":"agent","target":"frame-7","op":"retry","base":3,"id":"d","set":{"color":"red"},"revision":4},
+    {"actor":"human","target":"frame-7","op":"read","revision":4,"state":{"title":"Example","tip":[208,103],"label":"Save","color":"red"}},
+    {"actor":"human","target":"frame-7","op":"restore","base":4,"from":3,"revision":5},
+    {"actor":"agent","target":"frame-7","op":"read","revision":5,"state":{"title":"Example","tip":[208,103],"label":"Save"}},
+    {"actor":"human","target":"frame-7","op":"approve","action":"export","destination":"review","revision":5},
+    {"actor":"agent","target":"frame-7","op":"export","destination":"review","revision":5,"result":"review/frame-7-v5.png"}
+  ]
+}
