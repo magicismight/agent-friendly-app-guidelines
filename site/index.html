@@ -7,131 +7,234 @@
 <meta name="description" content="Six guidelines for designing apps where people and agents can pick up each other’s work. Includes a working example, a skill and interaction tests.">
 <meta property="og:title" content="Agent-Friendly App Guidelines">
 <meta property="og:description" content="Design apps where people and agents can pick up each other’s work.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23808890' d='M15 3a13 13 0 0 0 0 26z'/%3E%3Cpath fill='%23d8402a' d='M17 3h13v26H17z'/%3E%3C/svg%3E">
-<script>document.documentElement.className='js'</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20class%3D%22symbol%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2228%22%20height%3D%2228%22%20aria-hidden%3D%22true%22%3E%0A%20%20%3Cpath%20fill%3D%22%232442c2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M16%201.7C20.99%201.7%2025.06%206.42%2025.35%2010.6S23.6%2017.44%2022.32%2019.65%2019.77%2024.97%2016%2026.8%206.11%2027.47%203.62%2023.15%203.18%2012.95%206.65%2010.6%2013.45%208.7%2016%208.7%2021.88%208.25%2025.35%2010.6%2030.88%2018.83%2028.38%2023.15%2019.77%2028.63%2016%2026.8%2010.95%2021.86%209.68%2019.65%206.35%2014.78%206.65%2010.6%2011.01%201.7%2016%201.7Z%22/%3E%0A%3C/svg%3E">
+<script>document.documentElement.className="js"</script>
 <style>
-:root{color-scheme:light dark;--bg:#fcfcfd;--ink:#14171a;--soft:#596168;--line:#d3d8dc;--tint:#f0f2f4;--acc:#c62f1b;--din:Bahnschrift,"DIN Alternate","Franklin Gothic Medium","Nimbus Sans Narrow",sans-serif-condensed,"Arial Narrow",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
-@media(prefers-color-scheme:dark){:root{--bg:#121416;--ink:#eceeef;--soft:#a2a9ae;--line:#353b40;--tint:#1c2023;--acc:#ff7d66}}
+@font-face{
+  font-family:Newsreader;
+  src:url("newsreader.woff2") format("woff2");
+  font-weight:200 800;
+  font-display:swap;
+}
+:root{
+  color-scheme:light dark;
+  --paper:#f6f3eb;--page:#fcfaf5;--ink:#171710;--soft:#605e55;--rule:#d8d3c6;
+  --blue:#1f3fc4;--selected:#1f3fc4;--wash:#eeebe2;
+  --serif:Newsreader,"Iowan Old Style",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --section:clamp(5rem,8.6vw,8.75rem);
+}
+@media(prefers-color-scheme:dark){
+  :root{--paper:#171714;--page:#1f1e1a;--ink:#f2eee4;--soft:#b6b2a6;--rule:#3f3e37;
+    --blue:#98afff;--selected:#2c49c4;--wash:#292822}
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:1.5rem}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:73rem;margin:auto;padding-inline:clamp(1.25rem,4vw,2.5rem)}
-h1,h2,h3,p,ol,ul,figure,pre{margin:0;padding:0}
-h1,h2,h3{font-family:var(--din);font-weight:700;line-height:1.08;text-wrap:balance}
-h1{font-size:clamp(2.25rem,6vw,4.35rem);line-height:1;letter-spacing:-.02em}
-h2{font-size:clamp(1.9rem,4vw,2.75rem);letter-spacing:-.012em}
-h3{font-size:1.4rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.125rem/1.5 var(--serif);font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89%,79rem);margin-inline:auto}
+h1,h2,h3,p,ol,ul,figure,pre,dl,dd,fieldset{margin:0;padding:0}
+h1,h2,h3{font-weight:400;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(3rem,6.44vw,5.76rem);line-height:1.02;letter-spacing:-.023em}
+h1 span{display:block;white-space:nowrap}
+h2{font-size:clamp(2.2rem,4.1vw,3.68rem);letter-spacing:-.028em}
 p{text-wrap:pretty}
-a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:.09em;text-underline-offset:.22em}
-a:hover{color:var(--acc)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-code,pre{font-family:var(--mono);font-size:.84rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-color:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg{display:block}
 .sr,.demo>input{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip{position:absolute;left:1rem;top:-5rem;background:var(--bg);padding:.5rem .8rem;z-index:1}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--page);padding:.5rem .8rem;z-index:1}
 .skip:focus{top:.6rem}
 .soft{color:var(--soft)}
-.small{font-size:.9rem}
-
-.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.9rem}
-.top svg{display:block;width:2.1rem;height:2.1rem}
-nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 1.3rem;font-size:.95rem}
-nav a{padding:.45rem 0;text-decoration:none}
-nav a:hover{text-decoration:underline}
-.hero{padding-top:clamp(1rem,3vh,2.2rem)}
-.lead{display:grid;grid-template-columns:minmax(0,38rem) auto;justify-content:space-between;align-items:end;gap:1rem 2rem;margin:1rem 0 1.5rem}
-.lead>p:first-child{font-size:clamp(1.08rem,1.6vw,1.22rem);line-height:1.45}
-
-/* Round edge for a person, square edge for an agent */
-.a::before,.p::before{content:"";display:inline-block;width:.42em;height:.84em;margin-right:.5em;vertical-align:-.06em;background:var(--acc)}
-.p::before{background:var(--ink);border-radius:1em 0 0 1em}
-
-.demo{position:relative;min-width:0;margin:0;padding:0;border:0;border-block:1px solid var(--ink)}
-.rail{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
-.rail label{padding:.6rem 0 .55rem;color:var(--soft);cursor:pointer;font:700 1.12rem/1.4 var(--din)}
-.rail label:hover{color:var(--ink)}
-#s1:checked~.rail [for=s1],#s2:checked~.rail [for=s2],#s3:checked~.rail [for=s3],#s4:checked~.rail [for=s4]{color:var(--ink);box-shadow:inset 0 4px var(--acc)}
-#s1:focus-visible~.rail [for=s1],#s2:focus-visible~.rail [for=s2],#s3:focus-visible~.rail [for=s3],#s4:focus-visible~.rail [for=s4]{outline:2px solid var(--acc);outline-offset:2px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(1.5rem,4vw,3.25rem);padding-block:1.15rem}
-.pics{display:grid;place-items:center;min-width:0;padding:1.3rem 1rem 1rem;background:var(--tint)}
-.event{width:min(100%,21rem);background:var(--bg);padding:1.15rem 1.25rem;border-radius:10px;box-shadow:0 3px 10px #1420340e,0 0 0 1px #8089942e}
-.event header{display:flex;justify-content:space-between;gap:.5rem;color:var(--soft);font:.8rem/1.5 var(--mono)}
-.event .when{border-left:4px solid var(--acc);padding-left:1rem;margin:1.25rem 0}
-.event h3{font-size:1.65rem;margin-bottom:.25rem}
-.event dl{margin:0;font-size:.92rem}
-.event dl>div{display:flex;align-items:baseline;justify-content:space-between;text-align:right;gap:.5rem;border-top:1px solid var(--line);padding:.7rem 0}
+.small{font:400 .89rem/1.52 var(--sans)}
+.arrow{display:inline-block;vertical-align:-.14em;width:1.04em;height:1.04em;stroke:currentColor;stroke-width:1.6;fill:none}
+.top,.brand,nav,nav a,.cta,.footlinks{display:flex;align-items:center}
+.top{justify-content:space-between;gap:1.5rem;padding-block:clamp(1.25rem,2vw,2rem);font:500 .96rem/1.15 var(--sans)}
+.brand{gap:.6rem;font-size:1.09rem;font-weight:600;letter-spacing:-.036em}
+.brand svg,footer .symbol{color:var(--blue)}
+.brand svg{width:2.35rem;height:2.35rem}
+nav{gap:clamp(1.35rem,2.7vw,2.6rem)}
+.top a,.footlinks a{color:inherit;text-decoration:none;min-height:44px}
+nav a{gap:.26rem}
+nav a:hover,.footlinks a:hover{color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:2%;padding-block:clamp(3.1rem,4.6vw,5rem) clamp(5.8rem,8vw,8.5rem)}
+.intro{padding-top:1.45rem}
+.intro p{font-size:clamp(1.27rem,1.9vw,1.75rem);line-height:1.32;max-width:18em;margin-block:1.25rem 1.55rem;letter-spacing:-.012em}
+.cta{gap:.55rem;width:fit-content;min-height:44px;font:500 1rem/1.2 var(--sans);text-decoration:none}
+.cta span{border-bottom:1px solid;padding-block:.2rem}
+.cta:hover span{border-color:transparent}
+.plate{display:block;width:100%;height:auto;justify-self:end}
+.section{margin-top:var(--section)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:1.4rem;margin-bottom:2.1rem}
+.section-head p{max-width:29rem}
+.rules{list-style:none;border-bottom:1px solid var(--rule)}
+.rules li{display:grid;grid-template-columns:4.2rem minmax(0,1fr) minmax(0,1.12fr);align-items:baseline;gap:1.5rem;padding:1.9rem 0;border-top:1px solid var(--rule)}
+.rules .num{font-size:1.45rem;font-variant-numeric:lining-nums tabular-nums}
+.rules h3{font-size:clamp(1.45rem,2.15vw,1.91rem);letter-spacing:-.025em}
+.rules a{color:inherit;text-decoration:none}
+.rules a:hover,.rules li:target h3{color:var(--blue)}
+.rules p,.prose{font-size:clamp(1.13rem,1.42vw,1.29rem);line-height:1.48;max-width:55ch}
+.rules li:target .num{color:var(--blue)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.split>*,.stage>*,.event,.stack,.cmd code{min-width:0}
+.split>h2{max-width:10em}
+.example .split{margin-bottom:2.3rem}
+.demo{position:relative;min-width:0;border:1px solid var(--rule);border-radius:8px;background:var(--page);font:400 1rem/1.5 var(--sans)}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.rail label{display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:60px;font-weight:500;cursor:pointer;color:var(--soft);position:relative}
+.rail label:not(:last-child)::after{content:"";position:absolute;right:0;top:33%;height:34%;border-right:1px solid var(--rule)}
+.rail label:hover{color:var(--blue)}
+#s1:checked~.rail [for=s1],#s2:checked~.rail [for=s2],#s3:checked~.rail [for=s3],#s4:checked~.rail [for=s4]{color:var(--blue);box-shadow:0 2px var(--blue)}
+#s1:focus-visible~.rail [for=s1],#s2:focus-visible~.rail [for=s2],#s3:focus-visible~.rail [for=s3],#s4:focus-visible~.rail [for=s4]{outline:2px solid var(--blue);outline-offset:-5px}
+.stage{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr)}
+.preview{border-right:1px solid var(--rule);display:flex;justify-content:center;flex-direction:column}
+.preview,.run{padding:clamp(1.5rem,3.7vw,3.2rem)}
+.event header{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font:.84rem/1.25 var(--sans);padding-bottom:1rem;border-bottom:1px solid var(--rule)}
+.event .when{border-radius:5px;background:var(--selected);color:#fff;padding:1.1rem 1.2rem;margin:1rem 0 .45rem}
+.event h3{font:550 1.27rem/1.35 var(--sans);letter-spacing:-.025em}
+.event .when p{font-size:.93rem}
+.event dl{font-size:.93rem}
+.event dl>div{display:flex;align-items:baseline;justify-content:space-between;text-align:right;gap:.4rem;border-bottom:1px solid var(--rule);padding:.7rem 0}
 .event dt{color:var(--soft)}
-.event dd{margin:0}
 .event .change,.event .room,.event .after{display:none}
 #s3:checked~.stage .change,#s4:checked~.stage :is(.change,.room,.after){display:inline}
 #s3:checked~.stage .before,#s4:checked~.stage :is(.before,.empty,.pending){display:none}
-#s3:checked~.stage .change,#s4:checked~.stage .room{color:var(--acc)}
+#s3:checked~.stage .change,#s4:checked~.stage .room{color:var(--blue)}
 .stack{display:grid}
-.stack>*{grid-area:1/1;visibility:hidden}
+.stack>*{grid-area:1/1;visibility:hidden;min-width:0}
 #s1:checked~.stage .v1,#s2:checked~.stage .v2,#s3:checked~.stage .v3,#s4:checked~.stage .v4{visibility:visible}
-.state{margin-top:.85rem;font-size:.95rem}
-.cmd{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin:.65rem 0;padding:.6rem .75rem;background:var(--tint)}
-.copy{flex:none;min-width:3.9rem;min-height:1.5rem;font-size:.85rem;text-align:right;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:.22em}
-.label{color:var(--soft);font-size:.85rem;margin-bottom:.2rem}
-.key{font:inherit;color:inherit}
-.js .key{color:var(--acc);text-decoration:underline;text-underline-offset:.22em}
-.next{margin-top:.75rem;padding:.4rem .85rem;border:1px solid var(--ink);font-size:.95rem}
-.next:hover{background:var(--ink);color:var(--bg)}
-html:not(.js) :is(.copy,.next,.hint){display:none}
-.under{margin-top:.7rem}
-
-section{padding-top:clamp(3.2rem,7vw,5.8rem)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1.25rem clamp(1.5rem,5vw,4rem)}
-.text p{max-width:38rem}
+.state{margin-top:1.4rem;font-size:.97rem;line-height:1.5}
+.run{align-items:center}
+.run .agent,.run .person{font-weight:550;font-size:1.1rem;letter-spacing:-.02em}
+code,pre{font:400 .84rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd{display:flex;align-items:flex-start;justify-content:space-between;gap:.7rem;margin-block:1rem;background:var(--wash);border-radius:5px}
+.cmd code{padding:1rem 0 1rem 1rem;flex:1}
+.copy{min-width:4.7rem;height:3.25rem;text-align:center;color:var(--blue);font:500 .84rem/1.5 var(--sans)}
+.label{color:var(--soft);font-size:.84rem;margin-bottom:.5rem}
+.next{color:var(--blue);text-decoration:underline;text-underline-offset:.18em}
+.next{display:block;margin-top:.7rem;font-size:.96rem;min-height:44px}
+.copy:hover,.next:hover{text-decoration:underline}
 .text p+p{margin-top:1rem}
-.rules{list-style:none;margin-top:2rem;border-bottom:1px solid var(--line)}
-.rules li{display:grid;grid-template-columns:2.6rem minmax(0,1fr) minmax(0,1.75fr);gap:.4rem 1rem;padding:1.35rem 0 1.5rem;border-top:1px solid var(--line)}
-.num{font:700 1.4rem/1.08 var(--din);color:var(--soft)}
-li:target .num{color:var(--acc)}
-.rules a{text-decoration:none}
-.rules a:hover{text-decoration:underline}
-.rules p{max-width:38rem}
-.steps{padding-left:1.4rem;max-width:36rem}
-.steps li{padding-left:.4rem;margin-bottom:.6rem}
-.steps li::marker{font-family:var(--din);font-weight:700;color:var(--acc)}
-.skill{margin-top:2rem;max-width:38rem}
-.skill .cmd{padding:.9rem 1rem}
-.faq h3{margin-bottom:.4rem}
-.faq p+h3{margin-top:1.8rem}
-footer.wrap{margin-top:clamp(4.5rem,10vw,7.5rem);padding-block:1.8rem 3rem;border-top:1px solid var(--ink)}
-footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;margin-top:1rem}
-footer li a{display:inline-block;padding:.25rem 0}
-
-@media(max-width:50rem){
-.lead,.stage,.split{grid-template-columns:minmax(0,1fr)}
-.rules li{grid-template-columns:2rem minmax(0,1fr)}
-.rules p{grid-column:2}
+html:not(.js) :is(.copy,.next){display:none}
+.under{margin-top:1rem}
+.steps{padding-left:1rem}
+.steps li{padding-left:.45rem;margin-bottom:.75rem}
+.skill{margin-top:1.25rem}
+.skill .cmd{margin-bottom:1.25rem}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+summary{list-style:none;cursor:pointer;font-size:1.36rem;line-height:1.25;padding:1.37rem 2rem 1.25rem 0;position:relative;letter-spacing:-.015em}
+summary::-webkit-details-marker{display:none}
+summary::after{position:absolute;right:.25rem;top:1.17rem;content:"+";font:400 1.3rem/1 var(--sans);color:var(--blue)}
+details[open] summary::after{content:"−"}
+.faq p{padding-bottom:1.5rem}
+footer{border-top:1px solid var(--rule);padding-block:2.5rem 3.7rem;display:flex;align-items:center;justify-content:space-between;gap:2rem}
+footer .symbol{width:3.6rem;height:3.6rem;flex:none}
+.footlinks{gap:.75rem 2rem;flex-wrap:wrap}
+.footlinks a{min-height:0}
+@media(max-width:980px){
+  .wrap{width:91%}
+  .hero{padding-block:3.75rem 5.75rem}
+  .rules li{grid-template-columns:2.3rem 1fr 1.08fr;gap:1rem}
+  .section-head{margin-bottom:1.6rem}
+  .intro p{max-width:18em}
 }
-@media(max-width:27rem){nav{gap:0 .7rem;font-size:.84rem}.rail label{font-size:.93rem}.pics{padding:.8rem}.event{padding:.85rem}.event .when{margin:.7rem 0}.event dl{font-size:.84rem}.a::before,.p::before{margin-right:.33em}.top{gap:.4rem}.top svg{width:1.65rem}.stage{gap:1rem}.lead{gap:.55rem;margin:.8rem 0 1rem}.lead .small{font-size:.8rem}.cmd{gap:.5rem}.cmd code{min-width:0}.skill .cmd{display:block}.skill .copy{display:block;margin-top:.5rem;text-align:left}}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media print{.stack>*{grid-area:auto;visibility:visible}.copy,.next,.hint{display:none}}
+@media(max-width:780px){
+  .hero,.split,.stage{grid-template-columns:minmax(0,1fr)}
+  .hero{gap:2rem;padding-block:2rem 4.8rem}
+  .wrap{width:min(calc(100% - 2.7rem),37rem)}
+  .intro{padding-top:0}
+  h1{font-size:min(12.8vw,5rem)}
+  .intro p{margin-block:1rem .75rem;font-size:clamp(1.23rem,4vw,1.5rem)}
+  .plate{width:86%;max-width:22rem;justify-self:center}
+  nav{gap:1.2rem}
+  .brand{font-size:1rem}
+  .top{font-size:.9rem}
+  .section{margin-top:4.8rem}
+  .split{gap:1.3rem}
+  .rules li{grid-template-columns:2rem 1fr;gap:.7rem .9rem;padding-block:1.5rem}
+  .rules p{grid-column:2}
+  .rules .num{font-size:1.25rem}
+  .preview{border-right:0;border-bottom:1px solid var(--rule)}
+  .event .when{margin-top:.8rem}
+  .state{margin-top:1rem}
+  .preview,.run{padding:1.3rem}
+  .rail label{font-size:.89rem;min-height:51px}
+  footer{align-items:start;flex-direction:column}
+}
+@media(max-width:560px){
+  .top{padding-block:1rem;gap:1rem}
+  .brand span{display:none}
+  .brand svg{width:2.1rem;height:2.1rem}
+  .example .split{margin-bottom:1.65rem}
+  .rail label{font-size:.81rem}
+  .cmd{display:block;padding:1rem}
+  .cmd code{padding:0;display:block}
+  .copy{display:block;text-align:left;min-width:48px;margin-top:.3rem;margin-bottom:-.6rem;height:44px}
+  .footlinks{gap:.35rem 1.2rem}
+  .footlinks a{display:flex;align-items:center;min-height:44px}
+}
+@media(max-width:420px){
+  nav a[href="#adopt"]{display:none}
+  nav{gap:1.55rem}
+}
+@media(max-width:380px){.break{display:none}}
+@media(max-width:360px){
+  .wrap{width:calc(100% - 2rem)}
+  .top{font-size:.82rem}
+  nav{gap:1rem}
+  .rail label{font-size:.76rem}
+  .preview,.run{padding:1rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  a,summary,.rail label{transition:color .16s}
+}
+@media print{.stack>*{grid-area:auto;visibility:visible}.copy,.next{display:none}.hero{break-after:page}}
+
 </style>
 </head>
-<body>
+<body id="home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
-<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--ink)" d="M15 3a13 13 0 0 0 0 26z"/><path fill="var(--acc)" d="M17 3h13v26H17z"/></svg>
-<nav aria-label="Main">
-<a href="#guidelines">Guidelines</a>
-<a href="#adopt">Adopt</a>
-<a href="#faq">FAQ</a>
-<a href="https://github.com/magicismight/agent-friendly-app-guidelines">GitHub</a>
-</nav>
+  <a class="brand" href="#home" aria-label="Agent-Friendly home"><svg class="symbol" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+  <path fill="currentColor" fill-rule="evenodd" d="M16 1.7C20.99 1.7 25.06 6.42 25.35 10.6S23.6 17.44 22.32 19.65 19.77 24.97 16 26.8 6.11 27.47 3.62 23.15 3.18 12.95 6.65 10.6 13.45 8.7 16 8.7 21.88 8.25 25.35 10.6 30.88 18.83 28.38 23.15 19.77 28.63 16 26.8 10.95 21.86 9.68 19.65 6.35 14.78 6.65 10.6 11.01 1.7 16 1.7Z"/>
+</svg><span>Agent-Friendly</span></a>
+  <nav aria-label="Main">
+    <a href="#guidelines">Guidelines</a>
+    <a href="#example">Example</a>
+    <a href="#adopt">Adopt</a>
+    <a href="https://github.com/magicismight/agent-friendly-app-guidelines">GitHub<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></a>
+  </nav>
 </header>
+<main class="wrap" id="main">
+  <div class="hero">
+    <div class="intro">
+      <h1><span>Agent-Friendly</span> <span>App Guidelines</span></h1>
+      <p>Design apps where people and agents<br class="break"> can pick up each other’s work.</p>
+      <a class="cta" href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md"><span>Read the draft</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></a>
+    </div>
+    <img class="plate" src="loop.svg" width="1000" height="897" alt="A single blue band folding through itself">
+  </div>
+  <section id="guidelines" aria-labelledby="g">
+    <div class="section-head"><h2 id="g">Six guidelines</h2></div>
+<ol class="rules">
+<li id="target"><span class="num" aria-hidden="true">01</span><h3><a href="#target">Identify the target</a></h3><p>Identify the object and revision before acting. If a selected window closes, stop and let the user choose another.</p></li>
+<li id="discovery"><span class="num" aria-hidden="true">02</span><h3><a href="#discovery">Reveal actions progressively</a></h3><p>List actions by name and purpose. Let the agent inspect one action’s inputs, permissions and effects without running it.</p></li>
+<li id="result"><span class="num" aria-hidden="true">03</span><h3><a href="#result">Return a usable result</a></h3><p>Return a path, link or version that either participant can open. Keep the result connected to its input.</p></li>
+<li id="conflicts"><span class="num" aria-hidden="true">04</span><h3><a href="#conflicts">Protect newer work</a></h3><p>Detect edits made since the last read. Explain the conflict or preserve a separate copy. Make retries safe.</p></li>
+<li id="permission"><span class="num" aria-hidden="true">05</span><h3><a href="#permission">Respect permissions</a></h3><p>Enforce the user’s chosen scope. When approval is needed, show the exact target and effect. If either changes, ask again.</p></li>
+<li id="recovery"><span class="num" aria-hidden="true">06</span><h3><a href="#recovery">Support recovery</a></h3><p>Offer undo or a retained revision. If an action fails, report any partial changes and how to recover.</p></li>
+</ol>
+</section>
 
-<main id="main" class="wrap">
-<div class="hero">
-<h1>Agent-Friendly App Guidelines</h1>
-<div class="lead">
-<p>Design apps where people and agents can pick up each other’s work.</p>
-<p class="small soft"><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md">Read the full draft</a></p>
-</div>
-
+<section class="section example" id="example" aria-labelledby="eg">
+  <div class="split">
+    <h2 id="eg">One meeting,<br>four steps</h2>
+    <p class="prose">You reschedule a meeting from Tuesday to Thursday, then ask your agent to add an agenda. How can the app keep the agenda update from undoing your change?</p>
+  </div>
 <fieldset class="demo">
 <legend class="sr">Follow a meeting through four steps</legend>
 <input type="radio" name="turn" id="s1" checked>
@@ -139,14 +242,13 @@ footer li a{display:inline-block;padding:.25rem 0}
 <input type="radio" name="turn" id="s3">
 <input type="radio" name="turn" id="s4">
 <div class="rail">
-<label for="s1" class="a">Discover<span class="sr"> an action, agent’s turn</span></label>
-<label for="s2" class="a">Inspect<span class="sr"> the action, agent’s turn</span></label>
-<label for="s3" class="a">Invoke<span class="sr"> the action, agent’s turn</span></label>
-<label for="s4" class="p">Continue<span class="sr"> editing, person’s turn</span></label>
+<label for="s1" class="agent">Discover<span class="sr"> an action, agent’s turn</span></label>
+<label for="s2" class="agent">Inspect<span class="sr"> the action, agent’s turn</span></label>
+<label for="s3" class="agent">Invoke<span class="sr"> the action, agent’s turn</span></label>
+<label for="s4" class="person">Continue<span class="sr"> editing, person’s turn</span></label>
 </div>
 <div class="stage">
-<div>
-<div class="pics">
+<div class="preview">
 <article class="event">
 <header><span>Calendar</span><span>Revision <span class="before">2</span><span class="change pending">3</span><span class="after">4</span></span></header>
 <div class="when"><h3>Launch planning</h3><p>Thursday · 10:00</p></div>
@@ -155,30 +257,29 @@ footer li a{display:inline-block;padding:.25rem 0}
 <div><dt>Location</dt><dd><span class="empty soft">—</span><span class="room">Room 4</span></dd></div>
 </dl>
 </article>
-</div>
 <div class="stack state" aria-live="polite">
-<p class="v1">You moved the meeting to Thursday. Now you ask your agent to add an agenda.</p>
-<p class="v2">The agent can read help without opening the event.</p>
+<p class="v1">You moved the meeting to Thursday. That change created revision 2.</p>
+<p class="v2">The agent can inspect the command without opening the event.</p>
 <p class="v3">The agenda is in place. Your Thursday time is intact.</p>
 <p class="v4">You added a room. The agenda and time are still there.</p>
 </div>
 </div>
 
-<div class="stack">
+<div class="stack run">
 <div class="v1">
-<p class="a">The agent looks up available actions.</p>
+<p class="agent">The agent looks up available actions.</p>
 <div class="cmd"><code>./event --help --json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
 <p class="label">Response excerpt</p>
 <pre>{
   "actions": {
     "show": "Read an event.",
-    "<button type="button" class="key" data-to="s2" disabled>agenda</button>": "Set the agenda in a new copy."
+    "agenda": "Set the agenda in a new copy."
   }
 }</pre>
-<p class="hint small soft under">Select agenda to inspect the action.</p>
+<button type="button" class="next" data-to="s2" disabled>Inspect the action →</button>
 </div>
 <div class="v2">
-<p class="a">The agent checks the inputs and effects.</p>
+<p class="agent">The agent checks the inputs and effects.</p>
 <div class="cmd"><code>./event agenda --help --json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
 <p class="label">Response excerpt</p>
 <pre>{
@@ -189,7 +290,7 @@ footer li a{display:inline-block;padding:.25rem 0}
 <button type="button" class="next" data-to="s3" disabled>Show the edit →</button>
 </div>
 <div class="v3">
-<p class="a">The agent applies the change to revision 2.</p>
+<p class="agent">The agent applies the change to revision 2.</p>
 <div class="cmd"><code>./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
 <p class="label">Result excerpt</p>
 <pre>{
@@ -203,47 +304,27 @@ footer li a{display:inline-block;padding:.25rem 0}
 <button type="button" class="next" data-to="s4" disabled>See the handoff →</button>
 </div>
 <div class="v4 text">
-<p class="p">You open review.json and add a room.</p>
-<p>The agent returned a file you can edit. You can pass the updated event back to any agent, even in a new session.</p>
-<p>If the agent tries to edit revision 4 using an older revision number, the app rejects the change.</p>
+<p class="person">You open review.json and add a room.</p>
+<p>The agent returned an editable file. You can pass the updated event back to any agent, even in a new session.</p>
+<p>The app rejects edits based on an older revision.</p>
 <button type="button" class="next" data-to="s1" disabled>Start again</button>
 </div>
 </div>
 </div>
 </fieldset>
-<p class="small soft under">Try the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/examples/README.md">calendar example</a> locally. It uses sample files and has no calendar connection.</p>
-</div>
-
-<section class="split" aria-labelledby="same">
-<h2 id="same">Why handoffs matter</h2>
-<div class="text">
-<p>You move a meeting from Tuesday to Thursday. Then you ask your agent to add an agenda. The agenda appears, but the meeting moves back to Tuesday.</p>
-<p>The agent saved an old copy. Checking the revision before saving gives the calendar a chance to catch the conflict.</p>
-</div>
+<p class="small soft under">Try the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/examples/README.md">calendar example</a> locally with sample files.</p>
 </section>
 
-<section id="guidelines" aria-labelledby="g">
-<h2 id="g">Six guidelines</h2>
-<ol class="rules">
-<li id="target"><span class="num" aria-hidden="true">1</span><h3><a href="#target">Identify the target</a></h3><p>Identify the object and revision before acting. If a selected window closes, stop and let the user choose another.</p></li>
-<li id="discovery"><span class="num" aria-hidden="true">2</span><h3><a href="#discovery">Reveal actions progressively</a></h3><p>List actions by name and purpose. Let the agent inspect one action’s inputs, permissions and effects without running it.</p></li>
-<li id="result"><span class="num" aria-hidden="true">3</span><h3><a href="#result">Return a usable result</a></h3><p>Return a path, link or version that either participant can open. Keep the result connected to its input.</p></li>
-<li id="conflicts"><span class="num" aria-hidden="true">4</span><h3><a href="#conflicts">Protect newer work</a></h3><p>Detect edits made since the last read. Explain the conflict or preserve a separate copy. Make retries safe.</p></li>
-<li id="permission"><span class="num" aria-hidden="true">5</span><h3><a href="#permission">Respect permissions</a></h3><p>Enforce the user’s chosen scope. When approval is needed, show the exact target and effect. If either changes, ask again.</p></li>
-<li id="recovery"><span class="num" aria-hidden="true">6</span><h3><a href="#recovery">Support recovery</a></h3><p>Offer undo or a retained revision. If an action fails, report any partial changes and how to recover.</p></li>
-</ol>
-</section>
-
-<section id="adopt" class="split" aria-labelledby="ad">
+<section id="adopt" class="section split" aria-labelledby="ad">
 <h2 id="ad">Start with one action</h2>
 <div>
-<ol class="steps">
+<ol class="steps prose">
 <li>Pick something people already do in your app and give it a clear target.</li>
 <li>Describe its inputs and effects where an agent can look them up.</li>
 <li>Return a result that the next person or agent can open.</li>
 </ol>
 <div class="skill">
-<p>For example, an Agent Skill can tell the agent when to use your app and where to find the next detail.</p>
+<p>An Agent Skill can point to the next step without listing every action.</p>
 <div class="cmd"><code>---
 name: event
 description: Inspect a local event file or add an agenda.
@@ -257,27 +338,37 @@ Keep the original and return the new path.</code><button type="button" class="co
 </div>
 </section>
 
-<section id="faq" class="split" aria-labelledby="fq">
+<section id="faq" class="section split" aria-labelledby="fq">
 <h2 id="fq">Questions</h2>
-<div class="text faq">
-<h3>Does my app need a command line?</h3>
-<p>No. Use whatever suits your app, as long as an agent can find an action, understand its effects and get a clear result. People should still be able to see and continue the work.</p>
-<h3>How do I test this?</h3>
+<div class="faq">
+<details>
+<summary>Does my app need a command line?</summary>
+<p>No. A menu, an accessibility action or a tool can work. The agent needs to find the action, understand its effects and return a result that a person can use.</p>
+</details>
+<details>
+<summary>How do I test this?</summary>
 <p>Give the result to someone without the chat history. Can they find the right version, edit it and hand it back? Try the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#interaction-tests">eight interaction tests</a>.</p>
-<h3>Is this an official standard?</h3>
+</details>
+<details>
+<summary>Is this an official standard?</summary>
 <p>This is an independent draft. Try it on a workflow you know and share where it breaks.</p>
+</details>
 </div>
 </section>
 </main>
 
-<footer class="wrap">
-<p>Found a gap, or tried this in your own app? <a href="https://github.com/magicismight/agent-friendly-app-guidelines/issues">Open an issue</a> and help shape the next version.</p>
-<ul class="small">
-<li><a href="https://github.com/magicismight/agent-friendly-app-guidelines">GitHub</a></li>
-<li><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md">Full draft</a></li>
-<li><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/DISCOVERY.md">Discovery guide</a></li>
-<li><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/.agents/skills/app-discovery/SKILL.md">Reusable skill</a></li>
-</ul>
+<footer class="wrap section">
+<svg class="symbol" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+  <path fill="currentColor" fill-rule="evenodd" d="M16 1.7C20.99 1.7 25.06 6.42 25.35 10.6S23.6 17.44 22.32 19.65 19.77 24.97 16 26.8 6.11 27.47 3.62 23.15 3.18 12.95 6.65 10.6 13.45 8.7 16 8.7 21.88 8.25 25.35 10.6 30.88 18.83 28.38 23.15 19.77 28.63 16 26.8 10.95 21.86 9.68 19.65 6.35 14.78 6.65 10.6 11.01 1.7 16 1.7Z"/>
+</svg>
+<div class="small footlinks">
+  <a href="#adopt">Adopt</a>
+  <a href="#faq">FAQ</a>
+  <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md">Full draft</a>
+  <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/DISCOVERY.md">Discovery guide</a>
+  <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/.agents/skills/app-discovery/SKILL.md">Reusable skill</a>
+  <a href="https://github.com/magicismight/agent-friendly-app-guidelines/issues">Open an issue</a>
+</div>
 </footer>
 <div id="say" class="sr" role="status"></div>
 <script>
