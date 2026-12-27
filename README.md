@@ -2,7 +2,7 @@
 
 Design apps where people and software agents can pick up each other’s work.
 
-[Draft](SPEC.md) · [Action discovery](DISCOVERY.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/README.md)
+[Website](https://magicismight.github.io/agent-friendly-app-guidelines/) · [Draft](SPEC.md) · [Action discovery](DISCOVERY.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/README.md)
 
 ## Why?
 
@@ -37,4 +37,8 @@ The first two calls only read help. The third creates a new file. Open it and ch
 
 Give the result to someone without the chat history. Can they find the right version, edit it and hand it back? Run the [interaction tests](SPEC.md#interaction-tests) in both directions. If the handoff fails, [open an issue](https://github.com/magicismight/agent-friendly-app-guidelines/issues/new) with the steps, expected behavior and a redacted example.
 
-This is an independent proposal. See the [background](BACKGROUND.md) and [website source](site/index.html).
+This is an independent proposal. See the [background](BACKGROUND.md) and [website source](docs/).
+
+## License
+
+The guidelines, examples and code are available under the [MIT license](LICENSE). The Newsreader font uses the [SIL Open Font License 1.1](docs/OFL.txt).
