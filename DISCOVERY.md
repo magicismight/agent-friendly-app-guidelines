@@ -1,6 +1,6 @@
 # Progressive action discovery
 
-An agent that needs one action should be able to learn how to call it without loading the entire application manual. The same applies when a person opens a menu and inspects a command.
+Let people and agents find an action by purpose, inspect just that action, then decide whether to use it. A calendar can describe “Add agenda” in a command palette even when no meeting is open.
 
 The [guidelines](SPEC.md#r2-available-actions) define the behavior. This document describes an optional CLI convention and a small [agent skill](.agents/skills/app-discovery/SKILL.md) that uses it.
 
@@ -36,7 +36,7 @@ The index maps stable action names to short descriptions. It reveals no event de
 {
   "ok": true,
   "action": "agenda",
-  "usage": "./event agenda FILE --rev N --text TEXT -o NEW",
+  "usage": "./event agenda FILE --rev N --text TEXT -o NEW --json",
   "inputs": {
     "file": "event JSON",
     "--rev": "current revision",
@@ -46,7 +46,7 @@ The index maps stable action names to short descriptions. It reveals no event de
   "requires": [],
   "effects": ["Reads one event.", "Creates a copy with a new agenda."],
   "result": {
-    "event": "event with its revision",
+    "event": "event with its revision and source",
     "input": "source file",
     "path": "new file"
   }
@@ -62,7 +62,7 @@ An empty `requires` array means no additional app permission is required. Normal
 The person moved the meeting to Thursday and asked the agent to add an agenda. The [current event](examples/planning.json) is at revision 2.
 
 ```sh
-./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json
+./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json --json
 ```
 
 ```json
@@ -75,14 +75,19 @@ The person moved the meeting to Thursday and asked the agent to add an agenda. T
     "day": "Thursday",
     "time": "10:00",
     "revision": 3,
-    "agenda": "Pick a launch date"
+    "agenda": "Pick a launch date",
+    "source": {"file": "planning.json", "revision": 2}
   }
 }
 ```
 
-The person can open `review.json` and add a room. Using revision 1 on the same input fails with `stale_revision`. Trying to overwrite the result fails with `output_exists`.
+The saved event keeps its source file and revision, so someone opening `review.json` in a fresh session can find the original. The path in `source.file` is relative to the new file.
+
+Using revision 1 on the same input fails with `stale_revision`. If a response is lost, inspect the chosen output before retrying. An existing file is preserved and the command returns `output_exists`.
 
 ## CLI convention
+
+For this optional convention, clients pass `--json` last on every call, including execution. A graphical interface or connected tool can expose the same information in its own format.
 
 | Call | Required fields on success |
 | --- | --- |
@@ -90,7 +95,7 @@ The person can open `review.json` and add a room. Using revision 1 on the same i
 | `APP ACTION --help --json` | `action`, `usage`, `inputs`, `requires`, `effects`, `result` |
 | `APP ACTION … --json` | The fields described by `result`, including a reference for any new artifact |
 
-For this convention, each success exits zero and writes one JSON object with `ok: true` to stdout. Each failure exits nonzero and writes one JSON object with `ok: false`, a stable `error.kind` and a readable `error.message` to stderr. A client may ignore extra fields. Pass arguments separately. Never evaluate returned examples as shell code.
+Each success exits zero and writes one JSON object with `ok: true` to stdout. Each failure exits nonzero and writes one JSON object with `ok: false`, a stable `error.kind` and a readable `error.message` to stderr. Clients can ignore extra fields. Pass arguments separately. Never evaluate returned examples as shell code.
 
 Give the app a name and version as nonempty strings. List at least one action. Use action names made of lowercase ASCII letters, digits and hyphens, beginning with a letter. `inputs` and `result` are objects. `requires` and `effects` are lists of strings. If provided, `example` and `check` are argument arrays without the executable. Start each array with a listed action name. The example must refer to the action being described. An example conveys no authority to act.
 

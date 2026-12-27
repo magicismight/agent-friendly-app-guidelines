@@ -223,11 +223,11 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
     <div class="section-head"><h2 id="g">Six guidelines</h2></div>
 <ol class="rules">
 <li id="target"><span class="num" aria-hidden="true">01</span><h3><a href="#target">Identify the target</a></h3><p>Identify the object and revision before acting. If a selected window closes, stop and let the user choose another.</p></li>
-<li id="discovery"><span class="num" aria-hidden="true">02</span><h3><a href="#discovery">Reveal actions progressively</a></h3><p>List actions by name and purpose. Let the agent inspect one action’s inputs, permissions and effects without running it.</p></li>
-<li id="result"><span class="num" aria-hidden="true">03</span><h3><a href="#result">Return a usable result</a></h3><p>Return a path, link or version that either participant can open. Keep the result connected to its input.</p></li>
-<li id="conflicts"><span class="num" aria-hidden="true">04</span><h3><a href="#conflicts">Protect newer work</a></h3><p>Detect edits made since the last read. Explain the conflict or preserve a separate copy. Make retries safe.</p></li>
-<li id="permission"><span class="num" aria-hidden="true">05</span><h3><a href="#permission">Respect permissions</a></h3><p>Enforce the user’s chosen scope. When approval is needed, show the exact target and effect. If either changes, ask again.</p></li>
-<li id="recovery"><span class="num" aria-hidden="true">06</span><h3><a href="#recovery">Support recovery</a></h3><p>Offer undo or a retained revision. If an action fails, report any partial changes and how to recover.</p></li>
+<li id="discovery"><span class="num" aria-hidden="true">02</span><h3><a href="#discovery">Reveal actions progressively</a></h3><p>List actions by name and purpose. Let people and agents inspect one action’s inputs, permissions and effects before using it.</p></li>
+<li id="result"><span class="num" aria-hidden="true">03</span><h3><a href="#result">Return a usable result</a></h3><p>Give the next participant something they can open and edit. Show what changed and link back to the original revision.</p></li>
+<li id="conflicts"><span class="num" aria-hidden="true">04</span><h3><a href="#conflicts">Protect newer work</a></h3><p>Flag conflicts, show how edits were merged or keep separate copies. Let people and agents check what happened before trying again.</p></li>
+<li id="permission"><span class="num" aria-hidden="true">05</span><h3><a href="#permission">Respect permissions</a></h3><p>A person and an agent can have different permissions. Approval covers only the action, revision and destination reviewed.</p></li>
+<li id="recovery"><span class="num" aria-hidden="true">06</span><h3><a href="#recovery">Support recovery</a></h3><p>Offer undo or an earlier copy. If an action stops partway, report what changed and how to recover. Flag irreversible effects up front.</p></li>
 </ol>
 </section>
 
@@ -284,7 +284,7 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 <div class="cmd"><code>./event agenda --help --json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
 <p class="label">Response excerpt</p>
 <pre>{
-  "usage": "./event agenda FILE --rev N --text TEXT -o NEW",
+  "usage": "./event agenda FILE --rev N --text TEXT -o NEW --json",
   "requires": [],
   "effects": ["Reads one event.", "Creates a copy with a new agenda."]
 }</pre>
@@ -292,22 +292,23 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 </div>
 <div class="v3">
 <p class="agent">The agent applies the change to revision 2.</p>
-<div class="cmd"><code>./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
+<div class="cmd"><code>./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json --json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
 <p class="label">Result excerpt</p>
 <pre>{
   "input": "planning.json",
   "path": "review.json",
   "event": {
     "day": "Thursday", "revision": 3,
-    "agenda": "Pick a launch date"
+    "agenda": "Pick a launch date",
+    "source": {"file": "planning.json", "revision": 2}
   }
 }</pre>
 <button type="button" class="next" data-to="s4" disabled>See the handoff →</button>
 </div>
 <div class="v4 text">
 <p class="person">You open review.json and add a room.</p>
-<p>The agent returned an editable file. You can pass the updated event back to any agent, even in a new session.</p>
-<p>The app rejects edits based on an older revision.</p>
+<p>The file points back to the meeting you moved to Thursday. Save your edit as final.json and hand it back. A new session can pick up from there.</p>
+<p>The app checks the revision of the file you choose. Earlier copies stay available.</p>
 <button type="button" class="next" data-to="s1" disabled>Start again</button>
 </div>
 </div>
@@ -321,8 +322,8 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 <div>
 <ol class="steps prose">
 <li>Pick something people already do in your app and give it a clear target.</li>
-<li>Describe its inputs and effects where an agent can look them up.</li>
-<li>Return a result that the next person or agent can open.</li>
+<li>Let both participants inspect what the action needs and what it changes.</li>
+<li>Hand the result to someone in a fresh session. Can they edit it and hand it back?</li>
 </ol>
 <div class="skill">
 <p>An Agent Skill can point to the next step without listing every action.</p>
@@ -332,8 +333,9 @@ description: Inspect a local event file or add an agenda.
 ---
 Run `./event --help --json` to find an action.
 Run `./event ACTION --help --json` for its inputs and effects.
+End each command with `--json`.
 Stay within the user's permission.
-Keep the original and return the new path.</code><button type="button" class="copy">Copy<span class="sr"> sample skill</span></button></div>
+Keep the original and return both paths.</code><button type="button" class="copy">Copy<span class="sr"> sample skill</span></button></div>
 <p class="small soft">Adapt the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/.agents/skills/app-discovery/SKILL.md">reusable skill</a> or read the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/DISCOVERY.md">discovery guide</a>.</p>
 </div>
 </div>
@@ -344,11 +346,11 @@ Keep the original and return the new path.</code><button type="button" class="co
 <div class="faq">
 <details>
 <summary>Does my app need a command line?</summary>
-<p>No. A menu, an accessibility action or a tool can work. The agent needs to find the action, understand its effects and return a result that a person can use.</p>
+<p>No. A menu, an accessibility action or a tool can work. For example, a calendar can explain “Add agenda” in its Help menu before you open a meeting.</p>
 </details>
 <details>
 <summary>How do I test this?</summary>
-<p>Give the result to someone without the chat history. Can they find the right version, edit it and hand it back? Try the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#interaction-tests">eight interaction tests</a>.</p>
+<p>Try the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#interaction-tests">eight interaction tests</a> on one workflow. To <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#conformance">claim conformance</a>, document how each applicable requirement holds, including cases the tests don’t cover.</p>
 </details>
 <details>
 <summary>Is this an official standard?</summary>

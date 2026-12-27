@@ -2,6 +2,7 @@
 """A local example of action discovery and revision checks. No calendar connection."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -23,15 +24,15 @@ def main(args):
     action = args[0]
     if action not in actions:
         fail("unknown_action", "Run ./event --help --json.")
-    usage = "./event show FILE"
+    usage = "./event show FILE --json"
     inputs = {"file": "event JSON"}
     effects = ["Reads one event."]
     result = {"event": "event with its revision"}
     if action == "agenda":
-        usage = './event agenda FILE --rev N --text TEXT -o NEW'
+        usage = "./event agenda FILE --rev N --text TEXT -o NEW --json"
         inputs.update({"--rev": "current revision", "--text": "agenda", "-o": "new file"})
         effects.append("Creates a copy with a new agenda.")
-        result.update({"input": "source file", "path": "new file"})
+        result.update({"event": "event with its revision and source", "input": "source file", "path": "new file"})
     if "--help" in args:
         finish(action=action, usage=usage, inputs=inputs, requires=[], effects=effects, result=result)
 
@@ -45,8 +46,10 @@ def main(args):
         finish(event=event)
     if str(event["revision"]) != args[3]:
         fail("stale_revision", "Read the current event and review the changes.")
-    event.update(revision=event["revision"] + 1, agenda=args[5])
-    with Path(args[7]).open("x", encoding="utf-8") as out:
+    output = Path(args[7])
+    source = {"file": os.path.relpath(args[1], output.parent), "revision": event["revision"]}
+    event.update(revision=event["revision"] + 1, agenda=args[5], source=source)
+    with output.open("x", encoding="utf-8") as out:
         json.dump(event, out, indent=2)
         out.write("\n")
     finish(input=args[1], path=args[7], event=event)
@@ -59,6 +62,6 @@ if __name__ == "__main__":
     try:
         main(args)
     except FileExistsError:
-        fail("output_exists", "Choose a new output path.")
+        fail("output_exists", "Check the existing file before choosing another path.")
     except (ValueError, OSError) as error:
         fail("invalid_event" if isinstance(error, ValueError) else "file_error", str(error))

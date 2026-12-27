@@ -9,13 +9,17 @@ From this directory, run the following with Python 3. The first two calls illust
 ```sh
 ./event --help --json
 ./event agenda --help --json
-./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json
-./event show review.json
+./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json --json
+./event show review.json --json
 ```
 
-The new file has the agenda, revision 3 and your Thursday time. Open it in a text editor, add `"room": "Room 4"` and change the revision to 4. Save a new copy as `final.json` and pass it back to the agent. Running `./event show final.json` should reveal both changes.
+Open `review.json` in a fresh session. The meeting is still on Thursday and now has an agenda. Its `source` points to revision 2 of `planning.json`. Each copy records its immediate input using a path relative to the copy and the input revision. Keep the files together and leave earlier revisions unchanged.
 
-Try the edit on `planning.json` with `--rev 1`. The example rejects stale requests. Keeping each copy lets either participant return to an earlier version. The file check illustrates the principle on a local snapshot. Concurrent edits to a shared service require an atomic check at commit time.
+To hand it back, save a copy of `review.json` as `final.json`. Add `"room": "Room 4"`, set `revision` to `4` and set `source` to `{"file": "review.json", "revision": 3}`. Give the agent the new file. Running `./event show final.json --json` should reveal the room, agenda and Thursday time.
+
+Try the original edit with `--rev 1`. The app rejects a revision that differs from the selected file. Two edits from revision 2 can each produce a revision 3. Their paths distinguish the copies and their source references identify the common input. A shared calendar would need an atomic revision check at commit time.
+
+Run `python3 -m unittest test_event` from this directory to check the example in temporary folders.
 
 ## Object handoff
 
