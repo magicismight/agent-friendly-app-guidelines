@@ -1,11 +1,15 @@
 ---
 name: app-discovery
-description: Discover an unfamiliar action in a chosen app and inspect its inputs, permissions, effects and result before using it. Use with a connected tool or an app that supports the Agent-Friendly App Guidelines discovery convention.
+description: Discover a chosen app from its published entry point, verify an authorized installation or inspect one action through a connected tool or the Agent-Friendly App Guidelines CLI convention.
 ---
 
 # Discover an app action
 
-Use the entry point supplied by the user or a trusted installation. For a connected tool, use its action list and the selected tool’s definition. The commands below apply only to apps using the CLI convention.
+Start with the app’s published instructions or a trusted installation. For discovery alone, inspect requirements and available actions without installing anything or requesting access.
+
+For an installation request, follow the app’s own setup procedure. Check existing tools and preserve user files. Handle routine steps directly. Pause for required human decisions, then resume by checking status. Verify the installed entry point outside the checkout. Report the version, working capabilities and any outstanding permission separately.
+
+For a connected tool, use its action list and the selected tool’s definition. The commands below apply only to apps using the CLI convention.
 
 1. If the action is unknown, run `APP --help --json`. Match the task against `actions`. With no relevant match, stop or use the app's documented alternative.
 2. Read `APP ACTION --help --json` for the selected name. Check `inputs`, `requires`, `effects`, and `result`. Follow a narrower help topic only if a needed detail is missing. If the user asked what is possible, stop here.

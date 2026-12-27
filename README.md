@@ -2,7 +2,7 @@
 
 Design apps where people and software agents can pick up each other’s work.
 
-[Website](https://magicismight.github.io/agent-friendly-app-guidelines/) · [Draft](SPEC.md) · [Action discovery](DISCOVERY.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/README.md)
+[Website](https://magicismight.github.io/agent-friendly-app-guidelines/) · [Draft](SPEC.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/README.md)
 
 ## Why?
 
@@ -10,7 +10,18 @@ You move a meeting from Tuesday to Thursday. Your agent adds an agenda using an 
 
 A good handoff works both ways. Your agent sees the new time and adds the agenda. You open the updated meeting, add a room and hand it back. Neither of you needs the chat history.
 
-## Guidelines
+## From discovery to receipt
+
+Start with a fresh session and the app’s public link. Can the agent take a task all the way through?
+
+| Stage | What the app provides |
+| --- | --- |
+| [Discovery](DISCOVERY.md) | A clear purpose, supported platforms, requirements and a trusted way to get started. |
+| [Installation](INSTALLATION.md) | One way for an agent to check prerequisites, set up the app and verify access. Involve the person only for steps that need them, such as a system permission. |
+| [Use](SPEC.md#requirements) | Actions that both participants can inspect, perform within their permissions and hand back to each other. |
+| [Receipt](RECEIPTS.md) | A way to verify what changed, find the result and recover from an interruption. |
+
+## Six guidelines
 
 1. **Identify the target.** Show which object and revision an action will affect.
 2. **Reveal actions progressively.** List actions by purpose. Explain one action’s inputs, permissions and effects on demand.

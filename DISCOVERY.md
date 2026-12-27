@@ -1,6 +1,8 @@
 # Progressive action discovery
 
-Let people and agents find an action by purpose, inspect just that action, then decide whether to use it. A calendar can describe “Add agenda” in a command palette even when no meeting is open.
+Discovery starts at the app’s published page. Explain what the app does and link to [installation instructions](INSTALLATION.md) that work before its tools or skills are available.
+
+Once connected, let people and agents find an action by purpose, inspect just that action, then decide whether to use it. A calendar can describe “Add agenda” in a command palette even when no meeting is open.
 
 The [guidelines](SPEC.md#r2-available-actions) define the behavior. This document describes an optional CLI convention and a small [agent skill](.agents/skills/app-discovery/SKILL.md) that uses it.
 

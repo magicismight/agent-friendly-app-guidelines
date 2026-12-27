@@ -18,6 +18,10 @@ A calendar window could show “Agenda added to Launch planning” with an **Ope
 
 Use stable values for decisions, such as `stale_revision`, and plain language for explanations. If several requests can finish out of order, include a reference that ties each receipt to its request.
 
+## Installation receipts
+
+Report the installed version, entry points and which capabilities passed verification. If setup is incomplete, identify what is blocked, who can resolve it and how to recheck. For example, an agent can verify local drafts while calendar sync waits for the person to sign in. See the [installation check](INSTALLATION.md#fresh-installation-check).
+
 ## When the outcome is uncertain
 
 - **Pending.** Return a task reference or show progress until the outcome is known. Acknowledging a request only confirms that it arrived.

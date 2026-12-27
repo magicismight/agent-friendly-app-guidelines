@@ -6,7 +6,7 @@ This is an independent proposal for review and implementation. The [project over
 
 ## Scope
 
-These guidelines apply to workflows where a person and a software agent take turns changing the same work. Applications choose their own interfaces, protocols, permission policies and storage formats.
+These guidelines cover the path from finding an application to verifying a change made by a person or a software agent. Applications choose their own interfaces, protocols, permission policies and storage formats.
 
 ## Terminology
 
@@ -19,7 +19,27 @@ These guidelines apply to workflows where a person and a software agent take tur
 - A **receipt** is information the application provides to verify the status and effects of a particular request. The result itself can serve as the receipt.
 - A **retry** repeats a request whose outcome is uncertain.
 
-The terms MUST and MUST NOT have the meanings given in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when they appear in capitals. The requirements and conformance rules are normative. Examples and test procedures are informative.
+The terms MUST and MUST NOT have the meanings given in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when they appear in capitals. The lifecycle, requirements and conformance rules are normative. Examples and test procedures are informative.
+
+## Lifecycle
+
+### Discovery
+
+Before setup, a person or agent MUST be able to find the app’s purpose, supported environments, prerequisites, required access and trusted setup instructions from its published entry point. Reading them MUST leave the environment unchanged. After setup, [action discovery](DISCOVERY.md) follows R2.
+
+### Installation
+
+Where setup is required, an authorized agent MUST be able to check prerequisites, install or connect the app, register its entry points and verify readiness. The app MUST reserve human intervention for steps that require a person, such as granting a system permission or resolving a conflict with existing work.
+
+[Setup](INSTALLATION.md) MUST preserve unrelated files and settings. After an interruption, the agent MUST be able to check progress and resume or repeat setup without duplicating registrations or losing user changes. Verification MUST work from a fresh session outside the installer’s working directory.
+
+### Use
+
+Each participant MUST be able to discover and use the actions available to them and continue the other’s work under R1–R6. Permission to install an app grants no authority to perform a separate task.
+
+### Receipt
+
+Setup and subsequent changes MUST provide [receipts](RECEIPTS.md) under R3. A setup receipt MUST distinguish what was installed or connected from which capabilities are ready, identify outstanding steps and explain how to recheck them.
 
 ## Requirements
 
@@ -69,7 +89,7 @@ For an irreversible action the application MUST identify the consequence before 
 
 ## Conformance
 
-A claim covers one workflow at a stated unit of handoff. For example, editing a flattened image and editing its individual shapes require separate evidence.
+A claim covers the lifecycle of one workflow at a stated unit of handoff. For example, editing a flattened image and editing its individual shapes require separate evidence.
 
 Each participant MUST be able to make at least one permitted edit to a result produced by the other. All applicable requirements MUST hold in both directions within the declared permissions. If only one participant can perform an action, the evidence MUST show both the permitted outcome and the refusal required by R5.
 
@@ -83,7 +103,7 @@ The claim MUST include or link to evidence for each applicable requirement. A co
 
 ## Interaction tests
 
-These eight tests are examples. Use them or equivalent checks, and collect evidence for any remaining clauses, such as how a failed batch reports partial changes.
+Start with the [fresh installation check](INSTALLATION.md#fresh-installation-check). For an app with no local install, test how a new session connects. Then use the eight examples below or equivalent checks. Collect evidence for any remaining clauses, such as how a failed batch reports partial changes.
 
 Start from a reproducible revision with synthetic or redacted data. Test both directions where permitted. Record the inputs, expected outcome, actual result and supporting evidence.
 
