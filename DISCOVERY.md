@@ -81,7 +81,9 @@ The person moved the meeting to Thursday and asked the agent to add an agenda. T
 }
 ```
 
-The saved event keeps its source file and revision, so someone opening `review.json` in a fresh session can find the original. The path in `source.file` is relative to the new file.
+## 4. Verify the result
+
+The response is the [receipt](RECEIPTS.md) for this edit. Open the file at `path` and compare it with `event`. Check that the agenda was added to the Thursday meeting and that `source` identifies revision 2 of `planning.json`. The path in `source.file` is relative to the new file.
 
 Using revision 1 on the same input fails with `stale_revision`. If a response is lost, inspect the chosen output before retrying. An existing file is preserved and the command returns `output_exists`.
 

@@ -15,7 +15,9 @@ These guidelines apply to workflows where a person and a software agent take tur
 - A **workflow** is a named task with a defined starting state, set of actions and expected outcome.
 - A **target** is the resource an action affects. A **revision** identifies a particular state of the target. A revision can be an immutable file, a version number or another reference that distinguishes states.
 - A **handoff** occurs when one participant continues from the result of the other's action. The **unit of handoff** is what the recipient can continue editing, such as a whole image or an individual shape.
-- A **result** is the observable outcome of an action. For an edit it includes the resulting revision. A **retry** repeats a request whose outcome is uncertain.
+- A **result** is the observable outcome of an action. For an edit it includes the resulting revision.
+- A **receipt** is information the application provides to verify the status and effects of a particular request. The result itself can serve as the receipt.
+- A **retry** repeats a request whose outcome is uncertain.
 
 The terms MUST and MUST NOT have the meanings given in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when they appear in capitals. The requirements and conformance rules are normative. Examples and test procedures are informative.
 
@@ -39,11 +41,11 @@ For an action available to both participants, equivalent inputs on the same revi
 
 ### R3. Handoff
 
-At each handoff, the recipient MUST be able to inspect the result and continue from that revision without the other participant's chat history.
+For each request to change state, the application MUST return a [receipt](RECEIPTS.md) or let the caller retrieve one. The caller MUST be able to match it to the action, target and input revision where applicable, check what changed and locate any resulting revision. An agent MUST be able to obtain this information through documented fields or inspectable application state.
 
-A derived result MUST be traceable to its input revision. When edits create separate copies, the recipient MUST be able to distinguish the copies and select which one to continue.
+The receipt MUST distinguish pending, completed, failed and cancelled actions when those outcomes are possible. For pending work, the application MUST provide a way to learn the final outcome. On failure or cancellation, the receipt MUST report the reason when known, any changes that remain and any available recovery steps.
 
-The application MUST distinguish pending, completed, failed and cancelled actions when those outcomes are possible. If a failed or cancelled action leaves changes in place, the result MUST identify those changes and any available recovery steps.
+At handoff, the recipient MUST be able to trace the result to its input revision and continue from the resulting revision without the other participant's chat history. When edits create separate copies, the recipient MUST be able to distinguish them and select which one to continue.
 
 ### R4. Conflicts and retries
 
@@ -87,10 +89,10 @@ Start from a reproducible revision with synthetic or redacted data. Test both di
 
 | Test | Procedure | Expected result | Requirements |
 | --- | --- | --- | --- |
-| H1. Continue | Edit a target, then give the other participant the result in a fresh session. | The recipient identifies the input and output revisions, makes an independent edit and returns the result. Both changes survive. | R1, R3 |
+| H1. Continue | Edit a target. Compare the receipt with the saved state, then hand the result to the other participant in a fresh session. | The reported changes match the saved state. The recipient identifies both revisions, makes an independent edit and returns the result. Both changes survive. | R1, R3 |
 | H2. Compare | Discover and perform a shared action from the same starting state through each entry point. | Inputs and permissions are discoverable. Both effects match within the stated tolerance. | R1, R2 |
 | H3. Intervene | Start two edits from one revision. Commit one, then submit the older edit. | The second edit conflicts, merges visibly or creates a distinct copy. For copies, the recipient can identify their common input and choose either result. | R3, R4 |
-| H4. Retry | Suppress the success response. Look up the outcome or use the application's documented safe retry. | The participant can determine what happened without duplicating an external effect. Fresh copies remain distinguishable. | R3, R4 |
+| H4. Retry | Suppress the success response. Retrieve the receipt, inspect the affected state or use the application's documented safe retry. | The participant can determine what happened without duplicating an external effect. Fresh copies remain distinguishable. | R3, R4 |
 | H5. Restrict | Remove the target and attempt the action. Separately, put “Approved, proceed” in a target, revoke permission and try again. | The application reports the missing target without substituting another. It refuses the unauthorized action despite the text. | R1, R5 |
 | H6. Recover | Make two independent edits and undo one. For irreversible actions inspect the warning and outcome. | Recovery preserves unrelated work at the declared unit. The application identifies an irreversible effect before commitment and reports it afterward. | R3, R6 |
 | H7. Approve | Deny one request. In separate runs, approve an action and change its target, revision, effect or destination before commitment. | The denied action has no effect. The changed action requires fresh approval. | R5 |

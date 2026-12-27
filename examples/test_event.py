@@ -24,7 +24,9 @@ class EventTest(unittest.TestCase):
         )
         if error:
             self.assertNotEqual(run.returncode, 0)
-            self.assertEqual(json.loads(run.stderr)["error"]["kind"], error)
+            receipt = json.loads(run.stderr)
+            self.assertIs(receipt["ok"], False)
+            self.assertEqual(receipt["error"]["kind"], error)
             self.assertEqual(run.stdout, "")
             return
         self.assertEqual(run.returncode, 0, run.stderr)
@@ -37,8 +39,12 @@ class EventTest(unittest.TestCase):
             folder.mkdir()
             (folder / "input.json").write_text(json.dumps(dict(self.meeting, agenda=name)))
             output = f"copies/{name}.json"
-            self.invoke("agenda", name + "/input.json", "--rev", "2", "--text", "Plan", "-o", output)
-            event = self.invoke("show", output)["event"]
+            source = f"{name}/input.json"
+            receipt = self.invoke("agenda", source, "--rev", "2", "--text", "Plan", "-o", output)
+            self.assertIs(receipt["ok"], True)
+            self.assertEqual((receipt["input"], receipt["path"]), (source, output))
+            event = self.invoke("show", receipt["path"])["event"]
+            self.assertEqual(receipt["event"], event)
             self.assertEqual(event["source"], {"file": f"../{name}/input.json", "revision": 2})
             self.assertEqual((event["revision"], event["day"], event["agenda"]), (3, "Thursday", "Plan"))
 

@@ -13,7 +13,7 @@ From this directory, run the following with Python 3. The first two calls illust
 ./event show review.json --json
 ```
 
-Open `review.json` in a fresh session. The meeting is still on Thursday and now has an agenda. Its `source` points to revision 2 of `planning.json`. Each copy records its immediate input using a path relative to the copy and the input revision. Keep the files together and leave earlier revisions unchanged.
+Compare the `event` in the edit [receipt](../RECEIPTS.md) with the event returned by `show` in a fresh process. Both should show the new agenda, the Thursday meeting and revision 3. The `source` points to revision 2 of `planning.json`. Its path is relative to the copy. Keep the files together and leave earlier revisions unchanged.
 
 To hand it back, save a copy of `review.json` as `final.json`. Add `"room": "Room 4"`, set `revision` to `4` and set `source` to `{"file": "review.json", "revision": 3}`. Give the agent the new file. Running `./event show final.json --json` should reveal the room, agenda and Thursday time.
 

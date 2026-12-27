@@ -1,0 +1,29 @@
+# Action receipts
+
+A receipt lets the caller check what happened to a request. In the [calendar example](DISCOVERY.md#3-invoke-with-an-explicit-target), the saved meeting is the result. The command’s response is the receipt.
+
+## What to return
+
+Use the smallest response or view that answers the relevant questions. [R3](SPEC.md#r3-handoff) defines the behavior. Field names and presentation are up to the application.
+
+| Question | Calendar example |
+| --- | --- |
+| Did the action finish? | This command writes the file before returning `ok: true`. |
+| Which meeting did it use? | `event.source` identifies `planning.json` at revision 2. |
+| What changed? | The copy has a new agenda. The meeting is still on Thursday. |
+| Where can I continue? | `path` points to `review.json`, now at revision 3. |
+| What if the edit failed? | `stale_revision` means the app wrote nothing. Read the selected file and review the changes before trying again. |
+
+A calendar window could show “Agenda added to Launch planning” with an **Open copy** action. Give the agent access to the same facts through the saved event, accessible controls or a tool response.
+
+Use stable values for decisions, such as `stale_revision`, and plain language for explanations. If several requests can finish out of order, include a reference that ties each receipt to its request.
+
+## When the outcome is uncertain
+
+- **Pending.** Return a task reference or show progress until the outcome is known. Acknowledging a request only confirms that it arrived.
+- **Partial changes.** If two of three updates succeeded, identify those two and explain how to resume or undo them.
+- **Lost response.** Check the affected state or retrieve the receipt before repeating an action. An existing output file alone does not prove which request created it. Follow the [retry rules](SPEC.md#r4-conflicts-and-retries).
+
+## Related interfaces
+
+[MCP tool results](https://modelcontextprotocol.io/specification/latest/server/tools#structured-content) can carry receipt data in `structuredContent`. [A2A tasks](https://a2a-protocol.org/latest/specification/#411-task) expose status and output artifacts that a client can [retrieve by task ID](https://a2a-protocol.org/latest/specification/#313-get-task).
