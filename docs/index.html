@@ -238,7 +238,7 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
     </ol>
   </section>
   <section id="guidelines" class="section" aria-labelledby="g">
-    <div class="section-head"><h2 id="g">Six guidelines</h2></div>
+    <div class="section-head"><h2 id="g">Seven guidelines</h2></div>
 <ol class="rules">
 <li id="target"><span class="num" aria-hidden="true">01</span><h3><a href="#target">Identify the target</a></h3><p>Identify the object and revision before acting. If a selected window closes, stop and let the user choose another.</p></li>
 <li id="discovery"><span class="num" aria-hidden="true">02</span><h3><a href="#discovery">Reveal actions progressively</a></h3><p>List actions by name and purpose. Let people and agents inspect one action’s inputs, permissions and effects before using it.</p></li>
@@ -246,6 +246,7 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 <li id="conflicts"><span class="num" aria-hidden="true">04</span><h3><a href="#conflicts">Protect newer work</a></h3><p>Flag conflicts, show how edits were merged or keep separate copies. Let people and agents check what happened before trying again.</p></li>
 <li id="permission"><span class="num" aria-hidden="true">05</span><h3><a href="#permission">Respect permissions</a></h3><p>A person and an agent can have different permissions. Approval covers only the action, revision and destination reviewed.</p></li>
 <li id="recovery"><span class="num" aria-hidden="true">06</span><h3><a href="#recovery">Support recovery</a></h3><p>Offer undo or an earlier copy. If an action stops partway, report what changed and how to recover. Flag irreversible effects up front.</p></li>
+<li id="configuration"><span class="num" aria-hidden="true">07</span><h3><a href="#configuration">Make the app configurable</a></h3><p>Let people and agents find a setting, change it at the right scope and verify what takes effect. Offer undo and, where a default exists, reset to default.</p></li>
 </ol>
 </section>
 
@@ -379,12 +380,16 @@ Keep the original and return both paths.</code><button type="button" class="copy
 <p>No. A menu, an accessibility action or a tool can work. For example, a calendar can explain “Add agenda” in its Help menu before you open a meeting.</p>
 </details>
 <details>
+<summary>What’s the difference between Undo and Reset to default?</summary>
+<p>Suppose your profile uses Large captions and your device defaults to Medium. An agent selects Small. Undo restores Large. <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#r7-configurability">Reset to default</a> makes your profile follow the device’s caption size again.</p>
+</details>
+<details>
 <summary>What counts as a receipt?</summary>
 <p>A receipt tells you what happened to a request. In the example, the agent can open review.json and check the agenda against the response. For work still in progress, provide a way to check back. See the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/RECEIPTS.md">receipt guide</a>.</p>
 </details>
 <details>
 <summary>How do I test this?</summary>
-<p>Try the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#interaction-tests">eight interaction tests</a> on one workflow. To <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#conformance">claim conformance</a>, document how each applicable requirement holds, including cases the tests don’t cover.</p>
+<p>Try the <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#interaction-tests">interaction tests</a> on one workflow. To <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#conformance">claim conformance</a>, document how each applicable requirement holds, including cases the tests don’t cover.</p>
 </details>
 <details>
 <summary>Is this an official standard?</summary>

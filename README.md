@@ -21,7 +21,7 @@ Start with a fresh session and the app’s public link. Can the agent take a tas
 | [Use](SPEC.md#requirements) | Actions that both participants can inspect, perform within their permissions and hand back to each other. |
 | [Receipt](RECEIPTS.md) | A way to verify what changed, find the result and recover from an interruption. |
 
-## Six guidelines
+## Seven guidelines
 
 1. **Identify the target.** Show which object and revision an action will affect.
 2. **Reveal actions progressively.** List actions by purpose. Explain one action’s inputs, permissions and effects on demand.
@@ -29,6 +29,7 @@ Start with a fresh session and the app’s public link. Can the agent take a tas
 4. **Protect newer work.** Show conflicts and make retries safe.
 5. **Respect permissions.** Enforce each participant’s permissions. Keep approval tied to the action reviewed.
 6. **Support recovery.** Make edits reversible where possible. Flag irreversible effects before they happen.
+7. **Make the app configurable.** Let people and agents [find and change a setting](SPEC.md#r7-configurability) at the right scope and verify what takes effect. Offer undo and, where a default exists, reset to default.
 
 ## Start with one action
 

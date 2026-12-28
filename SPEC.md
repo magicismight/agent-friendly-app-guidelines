@@ -14,6 +14,7 @@ These guidelines cover the path from finding an application to verifying a chang
 - An **entry point** is the interface a participant uses to find and perform actions, such as a window, a command line or a tool list.
 - A **workflow** is a named task with a defined starting state, set of actions and expected outcome.
 - A **target** is the resource an action affects. A **revision** identifies a particular state of the target. A revision can be an immutable file, a version number or another reference that distinguishes states.
+- A **setting** is a preference that controls how the application behaves. Its scope determines where a choice applies, such as a device or a profile.
 - A **handoff** occurs when one participant continues from the result of the other's action. The **unit of handoff** is what the recipient can continue editing, such as a whole image or an individual shape.
 - A **result** is the observable outcome of an action. For an edit it includes the resulting revision.
 - A **receipt** is information the application provides to verify the status and effects of a particular request. The result itself can serve as the receipt.
@@ -35,7 +36,7 @@ Where setup is required, an authorized agent MUST be able to check prerequisites
 
 ### Use
 
-Each participant MUST be able to discover and use the actions available to them and continue the other’s work under R1–R6. Permission to install an app grants no authority to perform a separate task.
+Each participant MUST be able to discover and use the actions available to them and continue the other’s work under R1–R7. Permission to install an app grants no authority to perform a separate task.
 
 ### Receipt
 
@@ -87,6 +88,16 @@ For example, a person can reopen an earlier file while keeping later copies. In 
 
 For an irreversible action the application MUST identify the consequence before commitment and report the outcome afterward.
 
+### R7. Configurability
+
+For each setting the workflow exposes or changes, authorized participants MUST be able to find it by purpose, inspect its scope, allowed values and default (if any), and learn when changes take effect.
+
+Before and after each operation, participants MUST be able to check the saved choice, the value in effect, its source and any steps still needed to apply a change. For values hidden under R5, the application MUST instead let authorized participants check whether a value is set and in effect without revealing it.
+
+Participants with edit permission MUST be able to change one setting at the chosen scope and undo the change. Undo MUST restore the previous choice, including whether it was inherited. Where a default exists, participants with edit permission MUST also be able to reset the setting. Reset MUST restore the default behavior, including following later changes to an inherited default.
+
+Each operation MUST preserve unrelated settings and explicit choices at other scopes. R4 governs conflicts during edits, undo and reset. R6 covers any irreversible effects, such as data already deleted under a shorter retention period.
+
 ## Conformance
 
 A claim covers the lifecycle of one workflow at a stated unit of handoff. For example, editing a flattened image and editing its individual shapes require separate evidence.
@@ -103,7 +114,7 @@ The claim MUST include or link to evidence for each applicable requirement. A co
 
 ## Interaction tests
 
-Start with the [fresh installation check](INSTALLATION.md#fresh-installation-check). For an app with no local install, test how a new session connects. Then use the eight examples below or equivalent checks. Collect evidence for any remaining clauses, such as how a failed batch reports partial changes.
+Start with the [fresh installation check](INSTALLATION.md#fresh-installation-check). For an app with no local install, test how a new session connects. Then use the applicable examples below or equivalent checks. Collect evidence for any remaining clauses, such as how a failed batch reports partial changes.
 
 Start from a reproducible revision with synthetic or redacted data. Test both directions where permitted. Record the inputs, expected outcome, actual result and supporting evidence.
 
@@ -117,5 +128,18 @@ Start from a reproducible revision with synthetic or redacted data. Test both di
 | H6. Recover | Make two independent edits and undo one. For irreversible actions inspect the warning and outcome. | Recovery preserves unrelated work at the declared unit. The application identifies an irreversible effect before commitment and reports it afterward. | R3, R6 |
 | H7. Approve | Deny one request. In separate runs, approve an action and change its target, revision, effect or destination before commitment. | The denied action has no effect. The changed action requires fresh approval. | R5 |
 | H8. Discover | From a fresh session, inspect one action without choosing a real target or granting new permissions. Then authorize it as needed and run it on sample data. | Discovery reveals the inputs, permissions, effects and expected result without running the action or requesting access. The action produces the documented outcome. | R2, R3, R5 |
+| H9. Configure | Find a setting by purpose. Inspect its scope, allowed values, default and when changes apply. Try [undo and reset](#configuration-check) separately where applicable. | The reported choice, source, effective value and any pending steps match the observed behavior. Undo restores the prior choice. Reset restores the default behavior. | R1, R2, R3, R6, R7 |
 
 The [example trace](examples/README.md#object-handoff) checks a subset of these behaviors in a simulated editor. It cannot establish conformance for a product.
+
+### Configuration check
+
+For H9, start each run with a device that defaults to Medium captions. In one profile, select Small, then change an unrelated setting. Undo the caption change or reset the caption size as shown below. Finally, change the device default to Small.
+
+| Initial profile choice | Operation | After the operation | After the device default changes |
+| --- | --- | --- | --- |
+| Explicit Large | Undo | Large, explicit | Large, explicit |
+| Inherit from device | Undo | Medium, inherited | Small, inherited |
+| Explicit Large | Reset to default | Medium, inherited | Small, inherited |
+
+Check after each step that the unrelated edit and a second profile’s explicit caption size are intact. Adapt the cases to the setting under test. For a setting without a default, test undo alone.
