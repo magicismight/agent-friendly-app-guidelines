@@ -9,7 +9,7 @@ This is an independent proposal for review and implementation. The [project over
 
 ## Scope
 
-These guidelines cover the path from finding an application to verifying a change made by a person or a software agent. Applications choose their own interfaces, protocols, permission policies and formats for storage and output. JSON is optional.
+These guidelines cover the path from finding an application to verifying the outcome of a task performed by a person or a software agent. Applications choose their own interfaces, protocols, permission policies and formats for storage and output. JSON is optional.
 
 ## Terminology
 
@@ -18,7 +18,7 @@ These guidelines cover the path from finding an application to verifying a chang
 - A **workflow** is a named task with a defined starting state, set of actions and expected outcome.
 - A **target** is the resource an action affects. A **revision** identifies a particular state of the target. A revision can be an immutable file, a version number or another reference that distinguishes states.
 - A **setting** is a preference that controls how the application behaves. Its scope determines where a choice applies, such as a device or a profile.
-- A **handoff** occurs when one participant continues from the result of the other's action. The **unit of handoff** is what the recipient can continue editing, such as a whole image or an individual shape.
+- A **handoff** occurs when one participant continues from the result of the other's action. The **unit of handoff** is the specific item the recipient can act on, such as a meeting, a pending request or an individual shape.
 - A **result** is the observable outcome of an action. For an edit it includes the resulting revision.
 - A **receipt** is information the application provides to verify the status and effects of a particular request. The result itself can serve as the receipt.
 - A **retry** repeats a request whose outcome is uncertain.
@@ -69,13 +69,15 @@ For each request to change state, the application MUST return a [receipt](RECEIP
 
 The receipt MUST distinguish pending, completed, failed and cancelled actions when those outcomes are possible. For pending work, the application MUST provide a way to learn the final outcome. On failure or cancellation, the receipt MUST report the reason when known, any changes that remain and any available recovery steps.
 
-At handoff, the recipient MUST be able to trace the result to its input revision and continue from the resulting revision without the other participant's chat history. When edits create separate copies, the recipient MUST be able to distinguish them and select which one to continue.
+At handoff, the recipient MUST be able to identify the target, check its current state and take the next permitted step without the other participant’s chat history. For edits, the recipient MUST be able to trace the result to its input revision and distinguish any separate copies.
 
-#### Returning to the editor
+#### Human handoff
 
-When a person needs to review or edit a result, give the agent a way to open the relevant view or share a link the person can follow. A project file that opens in its editor may be enough. If the task concerns one cut in a long timeline, a deep link can also select that cut by its stable ID. No custom URL scheme is required.
+When a person needs to act, the app MUST give the agent a way to direct them to the relevant item or step and explain what needs attention. Opening that context MUST NOT grant access or count as approval. If the target is unavailable, R1 and R5 apply.
 
-Opening the link grants no permissions and does not approve changes. If the cut is gone, say so instead of selecting the cut now in its place. Before continuing, the agent should read the latest state so it preserves the person’s edits.
+When the task returns to the agent, the app MUST let it check the outcome within its permissions and determine whether it can continue. The agent MUST NOT infer success from a window closing or a link being opened.
+
+For example, a calendar can open a proposed meeting for review. After the person accepts, reschedules or declines, the agent can check the decision before sending a reminder. A project file, a deep link or a command that opens the right view can all support handoff. No particular URL scheme or callback is required.
 
 ### R4. Conflicts and retries
 
@@ -113,12 +115,12 @@ Undo MUST restore the previous choice, including whether it was inherited. Reset
 
 A claim covers the lifecycle of one workflow at a stated unit of handoff. For example, editing a flattened image and editing its individual shapes require separate evidence.
 
-Each participant MUST be able to make at least one permitted edit to a result produced by the other. All applicable requirements MUST hold in both directions within the declared permissions. If only one participant can perform an action, the evidence MUST show both the permitted outcome and the refusal required by R5.
+The evidence MUST show a person and an agent each continuing the workflow from the other’s result. The next step can be a review, a decision, a state check or an edit, as the workflow requires. All applicable requirements MUST hold in both directions within the declared permissions. If only one participant can perform an action, the evidence MUST show both the permitted outcome and the refusal required by R5.
 
 A claim MUST document the scope, participants and behavior of the workflow.
 
 - **Scope** includes the draft commit, product version, platform, workflow and unit of handoff.
-- **Participants** are identified by their entry points, permissions and what each can edit in the other's result.
+- **Participants** are identified by their entry points, permissions and what each can do at handoff.
 - **Behavior** covers the effects compared for shared actions, any allowed tolerance, actions that always create a new copy and irreversible actions.
 
 The claim MUST include or link to evidence for each applicable requirement. A conditional clause can be excluded only if its condition cannot arise in the workflow. The claim MUST explain each exclusion. A failed or unverified requirement precludes a claim.
@@ -131,7 +133,7 @@ Start from a reproducible revision with synthetic or redacted data. Test both di
 
 | Test | Procedure | Expected result | Requirements |
 | --- | --- | --- | --- |
-| H1. Continue | Edit a target. Compare the receipt with the saved state, then hand the result to the other participant in a fresh session. | The reported changes match the saved state. The recipient identifies both revisions, makes an independent edit and returns the result. Both changes survive. | R1, R3 |
+| H1. Continue | Have the agent direct a person to the target. Complete the step, then resume in a fresh agent session. Where possible, repeat with the person declining or leaving the step unfinished. | The person reaches the intended target. The agent checks the actual outcome before continuing. For edits, both participants’ independent changes survive. | R1, R3, R5 |
 | H2. Compare | Discover and perform a shared action from the same starting state through each entry point. | Inputs and permissions are discoverable. Both effects match within the stated tolerance. | R1, R2 |
 | H3. Intervene | Start two edits from one revision. Commit one, then submit the older edit. | The second edit conflicts, merges visibly or creates a distinct copy. For copies, the recipient can identify their common input and choose either result. | R3, R4 |
 | H4. Retry | Suppress the success response. Retrieve the receipt, inspect the affected state or use the application's documented safe retry. | The participant can determine what happened without duplicating an external effect. Fresh copies remain distinguishable. | R3, R4 |

@@ -28,7 +28,7 @@ Start with a fresh session and the app’s public link. Can the agent take a tas
 
 1. **Identify the target.** Show which object and revision an action will affect.
 2. **Reveal actions progressively.** List actions by purpose. Explain one action’s inputs, permissions and effects on demand.
-3. **Return a verifiable result.** Give the caller a [receipt](RECEIPTS.md) they can use to check what changed. Make it easy to [open the result in the editor](SPEC.md#returning-to-the-editor).
+3. **Return a verifiable result.** Give the caller a [receipt](RECEIPTS.md) they can use to check what changed. When a person needs to act, [take them to the right place in the app](SPEC.md#human-handoff) and let the agent check the outcome.
 4. **Protect newer work.** Show conflicts and make retries safe.
 5. **Respect permissions.** Enforce each participant’s permissions. Keep approval tied to the action reviewed.
 6. **Support recovery.** Make edits reversible where possible. Flag irreversible effects before they happen.
@@ -36,7 +36,7 @@ Start with a fresh session and the app’s public link. Can the agent take a tas
 
 ## Start with one action
 
-Pick an action people already use. Can an agent find it, check what it does and return a result someone can edit? Try the reverse, too.
+Pick an action people already use. Can an agent find it, check what it does and leave the next step to a person? Try the reverse, too.
 
 The [calendar example](examples/README.md) uses a small CLI. Run it from `examples/` with Python 3.
 

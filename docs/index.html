@@ -241,7 +241,7 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 <ol class="rules">
 <li id="target"><span class="num" aria-hidden="true">01</span><h3><a href="#target">Identify the target</a></h3><p>Identify the object and revision before acting. If a selected window closes, stop and let the user choose another.</p></li>
 <li id="discovery"><span class="num" aria-hidden="true">02</span><h3><a href="#discovery">Reveal actions progressively</a></h3><p>List actions by name and purpose. Let people and agents inspect one action’s inputs, permissions and effects before using it.</p></li>
-<li id="result"><span class="num" aria-hidden="true">03</span><h3><a href="#result">Return a verifiable result</a></h3><p>Give people and agents a receipt they can use to check what changed, find the result and continue working.</p></li>
+<li id="result"><span class="num" aria-hidden="true">03</span><h3><a href="#result">Return a verifiable result</a></h3><p>Show what changed. When a person needs to act, take them to the right place in the app. Let the agent check the outcome.</p></li>
 <li id="conflicts"><span class="num" aria-hidden="true">04</span><h3><a href="#conflicts">Protect newer work</a></h3><p>Flag conflicts, show how edits were merged or keep separate copies. Let people and agents check what happened before trying again.</p></li>
 <li id="permission"><span class="num" aria-hidden="true">05</span><h3><a href="#permission">Respect permissions</a></h3><p>A person and an agent can have different permissions. Approval covers only the action, revision and destination reviewed.</p></li>
 <li id="recovery"><span class="num" aria-hidden="true">06</span><h3><a href="#recovery">Support recovery</a></h3><p>Offer undo or an earlier copy. If an action stops partway, report what changed and how to recover. Flag irreversible effects up front.</p></li>
@@ -368,6 +368,10 @@ Keep the original and return both paths.</code><button type="button" class="copy
 <details>
 <summary>Does the output have to be JSON?</summary>
 <p>No. Use a format that lets the agent tell what happened and what to do next. A short message can confirm an edit. A table can show which items in a batch failed. JSON can help when a script needs individual values.</p>
+</details>
+<details>
+<summary>Does a handoff require a deep link?</summary>
+<p>No. A file or a command can also open the right view. For example, show the person the meeting invitation that needs a decision. Before continuing, the agent checks whether they accepted, declined or left it pending. See <a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#human-handoff">human handoff</a>.</p>
 </details>
 <details>
 <summary>When does a setting need a person?</summary>
