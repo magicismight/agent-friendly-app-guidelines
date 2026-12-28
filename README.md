@@ -11,6 +11,8 @@ You move a meeting from Tuesday to Thursday. Your agent adds an agenda using an 
 
 A good handoff works both ways. Your agent sees the new time and adds the agenda. You open the updated meeting, add a room and hand it back. Neither of you needs the chat history.
 
+Give agents tools they can call directly, such as a CLI command or an API. Keep the output easy to understand. Can the agent tell what happened, where to find the result and what to do next? A short message, a table or JSON can all work.
+
 ## From discovery to receipt
 
 Start with a fresh session and the app’s public link. Can the agent take a task all the way through?
@@ -19,7 +21,7 @@ Start with a fresh session and the app’s public link. Can the agent take a tas
 | --- | --- |
 | [Discovery](DISCOVERY.md) | A clear purpose, supported platforms, requirements and a trusted way to get started. |
 | [Installation](INSTALLATION.md) | One way for an agent to check prerequisites, set up the app and verify access. Involve the person only for steps that need them, such as a system permission. |
-| [Use](SPEC.md#requirements) | Actions that both participants can inspect, perform within their permissions and hand back to each other. |
+| [Use](SPEC.md#requirements) | A way for each participant to inspect and invoke the actions they’re allowed to use. |
 | [Receipt](RECEIPTS.md) | A way to verify what changed, find the result and recover from an interruption. |
 
 ## Seven guidelines
@@ -36,15 +38,26 @@ Start with a fresh session and the app’s public link. Can the agent take a tas
 
 Pick an action people already use. Can an agent find it, check what it does and return a result someone can edit? Try the reverse, too.
 
-A menu, an accessibility action or a tool can support the same workflow. The [calendar example](examples/README.md) uses a small command-line app. Run it from `examples/` with Python 3.
+The [calendar example](examples/README.md) uses a small CLI. Run it from `examples/` with Python 3.
 
 ```sh
-./event --help --json
-./event agenda --help --json
-./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json --json
+./event --help
+./event agenda --help
+./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json
 ```
 
-The first two calls only read help. The third creates `review.json` and returns a receipt. Open the file to check that the agenda was added and the meeting is still on Thursday.
+The first two calls only read help. The third creates `review.json` and returns a plain-text receipt.
+
+```text
+Saved review.json (revision 3)
+Title    Launch planning
+Day      Thursday
+Time     10:00
+Agenda   Pick a launch date
+Source   planning.json (revision 2)
+```
+
+Run `./event show review.json` to verify the agenda and the Thursday meeting time. This CLI also offers `--json` for scripts. The guidelines require no particular output format.
 
 ## Try the draft
 

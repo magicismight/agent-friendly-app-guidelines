@@ -232,7 +232,7 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
     <ol class="lifecycle">
       <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/DISCOVERY.md">Discovery</a></h3><p>Start with a public link. Can an agent find what the app does and what it needs?</p></li>
       <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/INSTALLATION.md">Installation</a></h3><p>Let the agent set up and verify the app. Bring in the person for steps only they can take.</p></li>
-      <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#requirements">Use</a></h3><p>Let either participant inspect an action and continue the other’s work.</p></li>
+      <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#requirements">Use</a></h3><p>Give agents tools they can call directly, such as a CLI command or an API.</p></li>
       <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/RECEIPTS.md">Receipt</a></h3><p>Show what changed, where to find the result and what still needs attention.</p></li>
     </ol>
   </section>
@@ -287,47 +287,35 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 <div class="stack run">
 <div class="v1">
 <p class="agent">The agent looks up available actions.</p>
-<div class="cmd"><code>./event --help --json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
-<p class="label">Response excerpt</p>
-<pre>{
-  "actions": {
-    "show": "Read an event.",
-    "agenda": "Set the agenda in a new copy."
-  }
-}</pre>
+<div class="cmd"><code>./event --help</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
+<p class="label">Available actions</p>
+<pre>show    Read an event.
+agenda  Set the agenda in a new copy.
+
+Run ./event ACTION --help for details.
+Add --json at the end for JSON output.</pre>
 <button type="button" class="next" data-to="s2" disabled>Inspect the action →</button>
 </div>
 <div class="v2">
 <p class="agent">The agent checks the inputs and effects.</p>
-<div class="cmd"><code>./event agenda --help --json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
-<p class="label">Response excerpt</p>
-<pre>{
-  "usage": "./event agenda FILE --rev N --text TEXT -o NEW --json",
-  "requires": [],
-  "effects": ["Reads one event.", "Creates a copy with a new agenda."]
-}</pre>
+<div class="cmd"><code>./event agenda --help</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
+<p class="label">Action help</p>
+<pre>./event agenda FILE --rev N --text TEXT -o NEW
+Reads FILE at revision N. Creates NEW with TEXT as the agenda.
+Requires read access to FILE and permission to create NEW.
+Returns the event with its revision and source.</pre>
 <button type="button" class="next" data-to="s3" disabled>Show the edit →</button>
 </div>
 <div class="v3">
 <p class="agent">The agent applies the change to revision 2.</p>
-<div class="cmd"><code>./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json --json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
+<div class="cmd"><code>./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json</code><button type="button" class="copy">Copy<span class="sr"> command</span></button></div>
 <p class="label">Action receipt</p>
-<pre>{
-  "ok": true,
-  "input": "planning.json",
-  "path": "review.json",
-  "event": {
-    "title": "Launch planning",
-    "day": "Thursday",
-    "time": "10:00",
-    "revision": 3,
-    "agenda": "Pick a launch date",
-    "source": {
-      "file": "planning.json",
-      "revision": 2
-    }
-  }
-}</pre>
+<pre>Saved review.json (revision 3)
+Title    Launch planning
+Day      Thursday
+Time     10:00
+Agenda   Pick a launch date
+Source   planning.json (revision 2)</pre>
 <button type="button" class="next" data-to="s4" disabled>See the handoff →</button>
 </div>
 <div class="v4 text">
@@ -347,7 +335,7 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 <div>
 <ol class="steps prose">
 <li>Pick something people already do in your app and give it a clear target.</li>
-<li>Let both participants inspect what the action needs and what it changes.</li>
+<li>Make it easy for the agent to inspect and call the action. Show what changed and where to find the result.</li>
 <li>Hand the result to someone in a fresh session. Can they edit it and hand it back?</li>
 </ol>
 <div class="skill">
@@ -356,9 +344,8 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 name: event
 description: Inspect a local event file or add an agenda.
 ---
-Run `./event --help --json` to find an action.
-Run `./event ACTION --help --json` for its inputs and effects.
-End each command with `--json`.
+Run `./event --help` to find an action.
+Run `./event ACTION --help` for its inputs and effects.
 Stay within the user's permission.
 After an edit, check the receipt against the saved event.
 Keep the original and return both paths.</code><button type="button" class="copy">Copy<span class="sr"> sample skill</span></button></div>
@@ -376,7 +363,11 @@ Keep the original and return both paths.</code><button type="button" class="copy
 </details>
 <details>
 <summary>Does my app need a command line?</summary>
-<p>No. A menu, an accessibility action or a tool can work. For example, a calendar can explain “Add agenda” in its Help menu before you open a meeting.</p>
+<p>No. An agent can also use an API, a connected tool or an accessible control. It needs to be able to find the action, inspect its effects and invoke it with the intended inputs.</p>
+</details>
+<details>
+<summary>Does the output have to be JSON?</summary>
+<p>No. Use a format that lets the agent tell what happened and what to do next. A short message can confirm an edit. A table can show which items in a batch failed. JSON can help when a script needs individual values.</p>
 </details>
 <details>
 <summary>When does a setting need a person?</summary>

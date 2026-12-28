@@ -4,14 +4,18 @@ A receipt lets the caller check what happened to a request. In the [calendar exa
 
 ## What to return
 
-Use the smallest response or view that answers the relevant questions. [R3](SPEC.md#r3-handoff) defines the behavior. Field names and presentation are up to the application.
+Use the shortest response or view that lets the agent verify the outcome and decide what to do next. [R3](SPEC.md#r3-handoff) leaves the format open. A sentence can be enough for a single edit.
+
+> Saved “Pick a launch date” as the agenda for Thursday’s Launch planning meeting in review.json (revision 3), based on planning.json (revision 2).
+
+For a batch, a table with one row per target can make partial failures easier to spot. JSON can help a script process the same information.
 
 | Question | Calendar example |
 | --- | --- |
-| Did the action finish? | This command writes the file before returning `ok: true`. |
-| Which meeting did it use? | `event.source` identifies `planning.json` at revision 2. |
+| Did the action finish? | The command reports “Saved” after writing the file. |
+| Which meeting did it use? | The receipt names `planning.json` at revision 2. |
 | What changed? | The copy has a new agenda. The meeting is still on Thursday. |
-| Where can I continue? | `path` points to `review.json`, now at revision 3. |
+| Where can I continue? | Open `review.json` at revision 3. |
 | What if the edit failed? | `stale_revision` means the app wrote nothing. Read the selected file and review the changes before trying again. |
 
 A calendar window could show “Agenda added to Launch planning” with an **Open copy** action. Give the agent access to the same facts through the saved event, accessible controls or a tool response.

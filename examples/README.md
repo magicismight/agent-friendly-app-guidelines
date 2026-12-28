@@ -7,15 +7,17 @@ You moved the launch meeting from Tuesday to Thursday. Ask the agent to add an a
 From this directory, run the following with Python 3. The first two calls illustrate [progressive discovery](../DISCOVERY.md).
 
 ```sh
-./event --help --json
-./event agenda --help --json
-./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json --json
-./event show review.json --json
+./event --help
+./event agenda --help
+./event agenda planning.json --rev 2 --text "Pick a launch date" -o review.json
+./event show review.json
 ```
 
-Compare the `event` in the edit [receipt](../RECEIPTS.md) with the event returned by `show` in a fresh process. Both should show the new agenda, the Thursday meeting and revision 3. The `source` points to revision 2 of `planning.json`. Its path is relative to the copy. Keep the files together and leave earlier revisions unchanged.
+Compare the plain-text [receipt](../RECEIPTS.md) with the output of `show` in a fresh process. Both should show the new agenda, the Thursday meeting and revision 3. The source points to revision 2 of `planning.json`. Its path is relative to the copy. Keep the files together and leave earlier revisions unchanged.
 
-To hand it back, save a copy of `review.json` as `final.json`. Add `"room": "Room 4"`, set `revision` to `4` and set `source` to `{"file": "review.json", "revision": 3}`. Give the agent the new file. Running `./event show final.json --json` should reveal the room, agenda and Thursday time.
+This example stores events in JSON files. Output is a separate choice. Append `--json` to any of these commands if you want to parse the response in a script. Try `./event show review.json --json` to read the same event.
+
+To hand it back, save a copy of `review.json` as `final.json`. Add `"room": "Room 4"`, set `revision` to `4` and set `source` to `{"file": "review.json", "revision": 3}`. Give the agent the new file. Running `./event show final.json` should reveal the room, agenda and Thursday time.
 
 Try the original edit with `--rev 1`. The app rejects a revision that differs from the selected file. Two edits from revision 2 can each produce a revision 3. Their paths distinguish the copies and their source references identify the common input. A shared calendar would need an atomic revision check at commit time.
 

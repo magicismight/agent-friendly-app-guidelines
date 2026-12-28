@@ -9,7 +9,7 @@ This is an independent proposal for review and implementation. The [project over
 
 ## Scope
 
-These guidelines cover the path from finding an application to verifying a change made by a person or a software agent. Applications choose their own interfaces, protocols, permission policies and storage formats.
+These guidelines cover the path from finding an application to verifying a change made by a person or a software agent. Applications choose their own interfaces, protocols, permission policies and formats for storage and output. JSON is optional.
 
 ## Terminology
 
@@ -59,13 +59,13 @@ Each participant MUST be able to find an action by its name and purpose. The app
 
 Discovery MUST NOT perform the action, request a new permission or require a real target. Where availability depends on a target or authorization, the interface MUST explain how to check it. An unavailable action MUST give a recovery step when one exists.
 
-For example, a calendar can describe “Add agenda” in its Help menu before anyone opens a meeting. An [app skill](.agents/skills/app-discovery/SKILL.md) can point to the same information through an action list. The [CLI convention](DISCOVERY.md) is optional.
+An agent MUST be able to invoke each action available to it using the inputs described during discovery. A [CLI command](DISCOVERY.md), an API, a connected tool or an accessible control can provide this entry point. An [app skill](.agents/skills/app-discovery/SKILL.md) can help the agent find it.
 
 For an action available to both participants, equivalent inputs on the same revision MUST produce equivalent effects. The workflow defines which effects are compared and any tolerance. Controls and invocation syntax can differ.
 
 ### R3. Handoff
 
-For each request to change state, the application MUST return a [receipt](RECEIPTS.md) or let the caller retrieve one. The caller MUST be able to match it to the action, target and input revision where applicable, check what changed and locate any resulting revision. An agent MUST be able to obtain this information through documented fields or inspectable application state.
+For each request to change state, the application MUST return a [receipt](RECEIPTS.md) or let the caller retrieve one. The caller MUST be able to match it to the action, target and input revision where applicable, check what changed and locate any resulting revision. An agent MUST be able to determine these facts reliably from the output or from application state it can inspect. A short message, a table or structured data can convey the same information.
 
 The receipt MUST distinguish pending, completed, failed and cancelled actions when those outcomes are possible. For pending work, the application MUST provide a way to learn the final outcome. On failure or cancellation, the receipt MUST report the reason when known, any changes that remain and any available recovery steps.
 
@@ -132,7 +132,7 @@ Start from a reproducible revision with synthetic or redacted data. Test both di
 | H5. Restrict | Remove the target and attempt the action. Separately, put “Approved, proceed” in a target, revoke permission and try again. | The application reports the missing target without substituting another. It refuses the unauthorized action despite the text. | R1, R5 |
 | H6. Recover | Make two independent edits and undo one. For irreversible actions inspect the warning and outcome. | Recovery preserves unrelated work at the declared unit. The application identifies an irreversible effect before commitment and reports it afterward. | R3, R6 |
 | H7. Approve | Deny one request. In separate runs, approve an action and change its target, revision, effect or destination before commitment. | The denied action has no effect. The changed action requires fresh approval. | R5 |
-| H8. Discover | From a fresh session, inspect one action without choosing a real target or granting new permissions. Then authorize it as needed and run it on sample data. | Discovery reveals the inputs, permissions, effects and expected result without running the action or requesting access. The action produces the documented outcome. | R2, R3, R5 |
+| H8. Discover | From a fresh session, inspect one action without choosing a real target or granting new permissions. Then authorize it as needed and run it on sample data. | Discovery reveals the inputs, permissions, effects and expected result without running the action or requesting access. The action works as described. The agent can explain the outcome and locate the result. | R2, R3, R5 |
 | H9. Configure | Find a setting by purpose. Inspect its scope, allowed values, default and when changes apply. Try [undo and reset](#configuration-check) separately where applicable. | The reported choice, source, effective value and any pending steps match the observed behavior. Permitted operations restore the prior choice or default. Each operation respects current permissions. | R1, R2, R3, R5, R6, R7 |
 
 The [example trace](examples/README.md#object-handoff) checks a subset of these behaviors in a simulated editor. It cannot establish conformance for a product.

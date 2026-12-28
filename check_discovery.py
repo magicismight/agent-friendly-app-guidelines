@@ -1,4 +1,4 @@
-"""Check the optional CLI help convention on a trusted build. Never run examples."""
+"""Check the optional --help --json format on a trusted CLI. This is not a conformance test."""
 
 import argparse
 import json
