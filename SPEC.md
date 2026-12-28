@@ -1,5 +1,8 @@
 # Agent-Friendly App Guidelines
 
+**One app. Two interfaces.**<br>
+A GUI for humans. A CLI for agents.
+
 **Draft** · [Discussion](https://github.com/magicismight/agent-friendly-app-guidelines/issues)
 
 This is an independent proposal for review and implementation. The [project overview](README.md) explains its motivation.

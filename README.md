@@ -1,6 +1,7 @@
 # Agent-Friendly App Guidelines
 
-Design apps where people and software agents can pick up each other’s work.
+**One app. Two interfaces.**<br>
+A GUI for humans. A CLI for agents.
 
 [Website](https://magicismight.github.io/agent-friendly-app-guidelines/) · [Draft](SPEC.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/README.md)
 
