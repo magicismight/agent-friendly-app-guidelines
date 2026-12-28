@@ -94,9 +94,11 @@ For each setting the workflow exposes or changes, authorized participants MUST b
 
 Before and after each operation, participants MUST be able to check the saved choice, the value in effect, its source and any steps still needed to apply a change. For values hidden under R5, the application MUST instead let authorized participants check whether a value is set and in effect without revealing it.
 
-Participants with edit permission MUST be able to change one setting at the chosen scope and undo the change. Undo MUST restore the previous choice, including whether it was inherited. Where a default exists, participants with edit permission MUST also be able to reset the setting. Reset MUST restore the default behavior, including following later changes to an inherited default.
+Within their permissions, participants MUST be able to change individual settings at the chosen scope, undo a change and reset a setting that has a default. The application MUST check the participant’s authority for each proposed effect under R5. For example, an app can let an agent turn off sharing while reserving the decision to turn it back on for the person, even through undo or reset.
 
-Each operation MUST preserve unrelated settings and explicit choices at other scopes. R4 governs conflicts during edits, undo and reset. R6 covers any irreversible effects, such as data already deleted under a shorter retention period.
+The application MUST distinguish app preferences from system permissions. When a feature needs a new or changed system permission, the application MUST identify the blocked feature, name the permission and show where the person can grant or decline it. It MUST leave the decision to the person in the system interface and recheck access before proceeding. Saving, undoing or resetting a preference MUST NOT grant system access or serve as proof of access.
+
+Undo MUST restore the previous choice, including whether it was inherited. Reset MUST restore the default behavior, including following later changes to an inherited default. Each operation MUST preserve unrelated settings and explicit choices at other scopes. R4 governs conflicts during edits, undo and reset. R6 covers any irreversible effects, such as data already deleted under a shorter retention period.
 
 ## Conformance
 
@@ -128,7 +130,7 @@ Start from a reproducible revision with synthetic or redacted data. Test both di
 | H6. Recover | Make two independent edits and undo one. For irreversible actions inspect the warning and outcome. | Recovery preserves unrelated work at the declared unit. The application identifies an irreversible effect before commitment and reports it afterward. | R3, R6 |
 | H7. Approve | Deny one request. In separate runs, approve an action and change its target, revision, effect or destination before commitment. | The denied action has no effect. The changed action requires fresh approval. | R5 |
 | H8. Discover | From a fresh session, inspect one action without choosing a real target or granting new permissions. Then authorize it as needed and run it on sample data. | Discovery reveals the inputs, permissions, effects and expected result without running the action or requesting access. The action produces the documented outcome. | R2, R3, R5 |
-| H9. Configure | Find a setting by purpose. Inspect its scope, allowed values, default and when changes apply. Try [undo and reset](#configuration-check) separately where applicable. | The reported choice, source, effective value and any pending steps match the observed behavior. Undo restores the prior choice. Reset restores the default behavior. | R1, R2, R3, R6, R7 |
+| H9. Configure | Find a setting by purpose. Inspect its scope, allowed values, default and when changes apply. Try [undo and reset](#configuration-check) separately where applicable. | The reported choice, source, effective value and any pending steps match the observed behavior. Permitted operations restore the prior choice or default. Each operation respects current permissions. | R1, R2, R3, R5, R6, R7 |
 
 The [example trace](examples/README.md#object-handoff) checks a subset of these behaviors in a simulated editor. It cannot establish conformance for a product.
 
@@ -143,3 +145,5 @@ For H9, start each run with a device that defaults to Medium captions. In one pr
 | Explicit Large | Reset to default | Medium, inherited | Small, inherited |
 
 Check after each step that the unrelated edit and a second profile’s explicit caption size are intact. Adapt the cases to the setting under test. For a setting without a default, test undo alone.
+
+Where a feature depends on a system permission, test with access withheld, granted and revoked. For example, an agent can change a screenshot shortcut while screen recording is blocked. The app reports the saved shortcut separately from capture readiness. Verify that declining leaves capture blocked, that capture succeeds after the person grants access and the app rechecks it, and that undo and reset cannot restore revoked access.

@@ -29,7 +29,7 @@ Start with a fresh session and the app’s public link. Can the agent take a tas
 4. **Protect newer work.** Show conflicts and make retries safe.
 5. **Respect permissions.** Enforce each participant’s permissions. Keep approval tied to the action reviewed.
 6. **Support recovery.** Make edits reversible where possible. Flag irreversible effects before they happen.
-7. **Make the app configurable.** Let people and agents [find and change a setting](SPEC.md#r7-configurability) at the right scope and verify what takes effect. Offer undo and, where a default exists, reset to default.
+7. **Make the app configurable.** Let people and agents [change individual settings](SPEC.md#r7-configurability) within their permissions and verify what takes effect. Check permissions again for undo and reset. Leave system permission decisions to the person.
 
 ## Start with one action
 

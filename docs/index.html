@@ -246,7 +246,7 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
 <li id="conflicts"><span class="num" aria-hidden="true">04</span><h3><a href="#conflicts">Protect newer work</a></h3><p>Flag conflicts, show how edits were merged or keep separate copies. Let people and agents check what happened before trying again.</p></li>
 <li id="permission"><span class="num" aria-hidden="true">05</span><h3><a href="#permission">Respect permissions</a></h3><p>A person and an agent can have different permissions. Approval covers only the action, revision and destination reviewed.</p></li>
 <li id="recovery"><span class="num" aria-hidden="true">06</span><h3><a href="#recovery">Support recovery</a></h3><p>Offer undo or an earlier copy. If an action stops partway, report what changed and how to recover. Flag irreversible effects up front.</p></li>
-<li id="configuration"><span class="num" aria-hidden="true">07</span><h3><a href="#configuration">Make the app configurable</a></h3><p>Let people and agents find a setting, change it at the right scope and verify what takes effect. Offer undo and, where a default exists, reset to default.</p></li>
+<li id="configuration"><span class="num" aria-hidden="true">07</span><h3><a href="#configuration">Make the app configurable</a></h3><p>Let people and agents change individual settings within their permissions and verify what takes effect. Check permissions again for undo and reset. Leave system permission decisions to the person.</p></li>
 </ol>
 </section>
 
@@ -378,6 +378,10 @@ Keep the original and return both paths.</code><button type="button" class="copy
 <details>
 <summary>Does my app need a command line?</summary>
 <p>No. A menu, an accessibility action or a tool can work. For example, a calendar can explain “Add agenda” in its Help menu before you open a meeting.</p>
+</details>
+<details>
+<summary>When does a setting need a person?</summary>
+<p>An agent can change a screenshot shortcut even if screen recording is blocked. If the app needs screen access, explain what it needs and where the person can grant or decline it. Check access again before capture. Undo and reset must respect that choice.</p>
 </details>
 <details>
 <summary>What’s the difference between Undo and Reset to default?</summary>
