@@ -71,6 +71,12 @@ The receipt MUST distinguish pending, completed, failed and cancelled actions wh
 
 At handoff, the recipient MUST be able to trace the result to its input revision and continue from the resulting revision without the other participant's chat history. When edits create separate copies, the recipient MUST be able to distinguish them and select which one to continue.
 
+#### Returning to the editor
+
+When a person needs to review or edit a result, give the agent a way to open the relevant view or share a link the person can follow. A project file that opens in its editor may be enough. If the task concerns one cut in a long timeline, a deep link can also select that cut by its stable ID. No custom URL scheme is required.
+
+Opening the link grants no permissions and does not approve changes. If the cut is gone, say so instead of selecting the cut now in its place. Before continuing, the agent should read the latest state so it preserves the person’s edits.
+
 ### R4. Conflicts and retries
 
 An edit based on an earlier revision MUST NOT silently overwrite intervening work. The application MUST reject the edit, expose how the changes were merged, or keep the result as a separate, identifiable revision.
