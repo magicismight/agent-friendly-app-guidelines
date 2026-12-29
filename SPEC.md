@@ -9,7 +9,9 @@ This is an independent proposal for review and implementation. The [project over
 
 ## Scope
 
-These guidelines cover the path from finding an application to verifying the outcome of a task performed by a person or a software agent. Applications choose their own interfaces, protocols, permission policies and formats for storage and output. JSON is optional.
+An agent should be able to discover and perform a task, verify the outcome and hand it back to a person. Either participant should be able to continue from the other’s work.
+
+For desktop apps, prefer a CLI when adding an agent interface. Reuse an existing interface if it already supports the workflow. Conformance depends on behavior. No particular protocol or output format is required.
 
 ## Terminology
 

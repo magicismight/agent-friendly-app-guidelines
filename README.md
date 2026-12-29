@@ -5,13 +5,15 @@ A GUI for humans. A CLI for agents.
 
 [Website](https://magicismight.github.io/agent-friendly-app-guidelines/) · [Draft](SPEC.md) · [Agent skill](.agents/skills/app-discovery/SKILL.md) · [Examples](examples/README.md)
 
-## Why?
+## What makes an app agent-friendly?
 
-You move a meeting from Tuesday to Thursday. Your agent adds an agenda using an old copy. The agenda appears, but the meeting moves back to Tuesday.
+1. **Act.** Let agents discover and use the app’s features directly.
+2. **Verify.** Let them check what happened and what still needs attention.
+3. **Hand off.** Let people and agents pick up where the other left off.
 
-A good handoff works both ways. Your agent sees the new time and adds the agenda. You open the updated meeting, add a room and hand it back. Neither of you needs the chat history.
+You move a meeting to Thursday. Your agent adds an agenda and checks that the time stayed the same. You open that meeting and add a room.
 
-Give agents tools they can call directly, such as a CLI command or an API. Keep the output easy to understand. Can the agent tell what happened, where to find the result and what to do next? A short message, a table or JSON can all work.
+For desktop apps, prefer a CLI. Reuse an existing interface if it already supports the workflow.
 
 ## From discovery to receipt
 

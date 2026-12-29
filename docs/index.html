@@ -232,8 +232,8 @@ footer .symbol{width:3.6rem;height:3.6rem;flex:none}
     <ol class="lifecycle">
       <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/DISCOVERY.md">Discovery</a></h3><p>Start with a public link. Can an agent find what the app does and what it needs?</p></li>
       <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/INSTALLATION.md">Installation</a></h3><p>Let the agent set up and verify the app. Bring in the person for steps only they can take.</p></li>
-      <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#requirements">Use</a></h3><p>Give agents tools they can call directly, such as a CLI command or an API.</p></li>
-      <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/RECEIPTS.md">Receipt</a></h3><p>Show what changed, where to find the result and what still needs attention.</p></li>
+      <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/SPEC.md#requirements">Use</a></h3><p>Let agents act directly. For desktop apps, prefer a CLI or reuse an existing interface.</p></li>
+      <li><h3><a href="https://github.com/magicismight/agent-friendly-app-guidelines/blob/main/RECEIPTS.md">Receipt</a></h3><p>Let agents verify the outcome and people pick up where the agent left off.</p></li>
     </ol>
   </section>
   <section id="guidelines" class="section" aria-labelledby="g">
@@ -363,7 +363,7 @@ Keep the original and return both paths.</code><button type="button" class="copy
 </details>
 <details>
 <summary>Does my app need a command line?</summary>
-<p>No. An agent can also use an API, a connected tool or an accessible control. It needs to be able to find the action, inspect its effects and invoke it with the intended inputs.</p>
+<p>No. For desktop apps, we recommend a CLI because agents can discover commands with <code>--help</code> and run them directly. If agents can already perform the task, verify the result and hand it back through an existing API or tool, use that.</p>
 </details>
 <details>
 <summary>Does the output have to be JSON?</summary>
